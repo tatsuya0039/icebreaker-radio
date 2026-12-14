@@ -124,14 +124,31 @@
 
   /* 放送画面 */
   .bar{display:flex;justify-content:space-between;align-items:center}
+  .mute{margin-left:10px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;background:var(--bakelite-2);color:var(--ivory-dim);border:1.5px solid #4a3b32}
+  .mute.off{color:var(--tally);border-color:var(--tally)}
+  .bar .meta{margin-left:auto}
   .meta{text-align:right;font-size:14px;color:var(--ivory-dim);line-height:1.5}
   .meta b{color:var(--ivory);font-size:16px}
   .now{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:2px}
-  .now .who{font-size:42px;font-weight:900;line-height:1.15;word-break:break-all}
+  .now .who{font-size:40px;font-weight:900;line-height:1.15;word-break:break-all}
   .now .role{margin-top:8px;font-size:16px;color:var(--ivory-dim);line-height:1.5}
   .now .role .chip{margin-right:6px;vertical-align:1px}
   .now .sec{font-size:56px;font-weight:900;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(240,180,76,.35)}
   .now .sec.hurry{color:var(--tally);text-shadow:0 0 18px rgba(227,52,43,.45)}
+
+  /* いまやること */
+  .todo{background:var(--amber);color:#2b1d0e;border-radius:14px;padding:14px 16px;box-shadow:0 3px 0 var(--amber-deep)}
+  .todo .me{font-size:19px;font-weight:900;line-height:1.5}
+  .todo .me .nm{display:inline-block;background:#2b221d;color:var(--amber);border-radius:6px;padding:0 8px;margin-right:6px}
+  .todo .others{margin-top:6px;font-size:14px;font-weight:700;color:#5a3d12}
+  .kanpe .lbl{display:block;font-family:var(--ui);font-size:13px;font-weight:700;color:#8a7f72;margin-bottom:2px}
+  .ex{background:var(--bakelite-2);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7}
+  .ex > div:not(.dim){display:grid;grid-template-columns:3.4em 1fr;gap:4px}
+  .ex .who{font-weight:900}
+  .ex .A{color:var(--a)}.ex .B{color:var(--b)}.ex .P{color:var(--amber)}.ex .L{color:#cbbca3}
+  .steps3{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .steps3 div{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.55}
+  .steps3 .n{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#3a2610;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
 
   /* 選局ダイヤル */
   .dial{
@@ -139,7 +156,7 @@
     background:linear-gradient(#1e1714,#1a1411);border:2px solid #4a3b32;
     box-shadow:inset 0 2px 10px rgba(0,0,0,.6);
   }
-  .dial .glass{position:relative;height:58px;border-radius:6px;overflow:hidden;
+  .dial .glass{position:relative;height:44px;border-radius:6px;overflow:hidden;
     background:radial-gradient(90% 120% at 50% 100%, rgba(240,180,76,.22), rgba(240,180,76,.06) 60%, transparent), #2a1f17}
   .dial .ticks{position:absolute;left:0;right:0;top:0;height:14px;
     background:repeating-linear-gradient(90deg, rgba(240,180,76,.55) 0 1px, transparent 1px 8px);opacity:.7}
@@ -156,14 +173,14 @@
   .dial .knob{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#8a7866}
 
   /* お悩みの付箋（読み上げ後） */
-  .topic{font-family:var(--hand);font-size:16px;color:var(--ink);background:var(--paper);border-radius:4px;padding:10px 14px;box-shadow:0 6px 14px rgba(0,0,0,.3);transform:rotate(.6deg)}
+  .topic{font-family:var(--hand);font-size:19px;color:var(--ink);background:var(--paper);border-radius:4px;padding:10px 14px;box-shadow:0 6px 14px rgba(0,0,0,.3);transform:rotate(.6deg)}
   .topic b{font-family:var(--ui);font-weight:700}
 
   /* カンペ */
   .kanpe{
     position:relative;background:var(--sketch);color:var(--ink);border-radius:3px 3px 6px 6px;
-    padding:26px 18px 16px;box-shadow:0 8px 18px rgba(0,0,0,.35);
-    font-family:var(--hand);font-size:19px;line-height:1.8;
+    padding:24px 16px 12px;box-shadow:0 8px 18px rgba(0,0,0,.35);
+    font-family:var(--hand);font-size:21px;line-height:1.65;
   }
   .kanpe::before{content:"";position:absolute;top:8px;left:14px;right:14px;height:8px;
     background:radial-gradient(circle at 4px 4px,#9c8f7c 2.2px,transparent 2.6px) 0 0/18px 8px repeat-x}
@@ -302,6 +319,7 @@
     <div class="bar">
       <div class="lamp on" id="lampLive"><i></i>ON AIR</div>
       <div class="meta"><b id="roundLbl">1通目 / 3</b><br><span id="totalLbl">番組のこり 0:00</span></div>
+      <button class="mute" id="muteBtn" onclick="toggleMute()" aria-pressed="false">音あり</button>
     </div>
 
     <div class="now">
@@ -312,6 +330,8 @@
       <div class="sec" id="sec">0</div>
     </div>
 
+    <div class="todo" id="todo"><div class="me" id="todoMe"></div><div class="others" id="todoOthers"></div></div>
+
     <div class="dial" aria-hidden="true">
       <div class="glass">
         <div class="ticks"></div>
@@ -320,12 +340,10 @@
       </div>
     </div>
 
-    <div class="rating"><span class="lbl">聴取率</span><div class="track"><div class="fill" id="rateFill"></div></div><span class="val" id="rateVal">0%</span></div>
     <div id="letterSlot"></div>
     <div class="kanpe" id="script"></div>
     <div class="hint" id="hint"></div>
     <button class="clap" id="clapBtn" onclick="clap(event)">👏 拍手で受け止める<span class="n" id="clapN"></span></button>
-    <p class="look">画面ではなく、話している人を見よう</p>
     <div class="ctrl">
       <button id="helpBtn" onclick="toggleHint()">ヒント</button>
       <button id="pauseBtn" onclick="togglePause()">一時停止</button>
@@ -385,7 +403,7 @@
       <span class="step">今日いちばん<b>「受け止めてもらえた」</b>と感じた一言を、チームで1つ選ぼう。</span>
       <span class="step" style="margin-top:8px">指名されたチームは、代表の人が全体に紹介します。</span>
     </div>
-    <div class="count-big" id="sec2" style="font-size:52px">45</div>
+    <div class="count-big" id="sec2" style="font-size:52px">30</div>
     <div class="thin"><i id="bar2" style="width:100%"></i></div>
     <div style="flex:1"></div>
     <button class="btn quiet" onclick="finish()">選び終わった</button>
@@ -410,7 +428,7 @@
 /* ===================== 設定（ここを書き換えればOK） ===================== */
 const SHOW_NAME = "ウケトメ・ラジオ（仮）";
 const SURVEY_URL = "";            // アンケートのURL（空欄なら非表示）
-const TIME = { draw:4, read:12, A:30, B:30, P:40, L:15, check:10, ending:45 };
+const TIME = { draw:4, read:12, A:30, B:30, P:40, L:15, check:10, ending:30 };
 
 const LETTER_POOL = [
   /* ---- 1通目：普通の悩み ---- */
@@ -504,11 +522,11 @@ function pickLetters(){
 }
 
 const SCRIPT = {
-  read:'<span class="step">お便りを読み上げよう</span><span class="step"><b>「リスナーの〇〇さん、お便りありがとう！」</b></span>',
-  A:'<span class="step"><b>「わたしは〇〇派です」</b></span><span class="step">「理由は…」</span>',
-  B:'<span class="step">まず受け止めて <b>「Aさんは〇〇ということですね」</b></span><span class="step">そのうえで「わたしは△△派です。理由は…」</span>',
-  P:'<span class="step">①「Aさんは〇〇、Bさんは△△ということですね」</span><span class="step">②<b>「〇〇がいいなと思いました」</b></span><span class="step">③「〇〇をもっと聞かせてください」</span>',
-  L:'<span class="step">リスナーのみんなが一言ずつ</span><span class="step"><b>「〇〇さんの、ここ良かった！」</b></span>'
+  read:(L,n)=>'',
+  A:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「わたしは『${L.a}』派です」</b></span><span class="step">「なぜなら…」</span>`,
+  B:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「${n.A}さんは『${L.a}』派なんですね」</b></span><span class="step">「でも私は『${L.b}』派です。なぜなら…」</span>`,
+  P:(L,n)=>`<span class="lbl">言い方の例</span><span class="step">「${n.A}さんは〇〇、${n.B}さんは△△ってことですね」</span><span class="step"><b>「〇〇がいいなと思いました」</b></span><span class="step">「〇〇をもっと聞かせて」</span>`,
+  L:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「${n.A}さんの〇〇、よかった！」</b></span><span class="step">「${n.B}さんの〇〇、なるほどと思った」</span>`
 };
 /* ===================================================================== */
 
@@ -519,9 +537,9 @@ let team = { n:6, names:[] };
 let timeline = [], idx = 0, remain = 0, paused = false, ticker = null, hintOn = false;
 const PHASES = ['read','A','B','P','L'];
 const PHASE_ROLE = { read:'P', A:'A', B:'B', P:'P', L:'L' };
-const BAND_LABEL = { read:'お便り', A:'A', B:'B', P:'パーソナリティ', L:'リスナー' };
+const BAND_LABEL = { read:'お便り', A:'A派', B:'B派', P:'まとめ', L:'聞き手' };
 const CHECKS = [
-  {t:'回答者Bが、Aの意見を言い換えた', s:'「〇〇ということですね」があった'},
+  {t:'B派の人が、A派の意見を言い換えた', s:'「〇〇ってことですね」があった'},
   {t:'パーソナリティが、良い点を伝えた', s:'「〇〇がいいなと思いました」があった'},
   {t:'「もっと聞かせて」が出た', s:'わからない・気になるを言えた'}
 ];
@@ -575,39 +593,34 @@ function rolesFor(r){
 function lineupHTML(r){
   const ro = rolesFor(r), nm = team.names;
   const ls = nm.filter((_,i)=>i!==ro.A && i!==ro.B && i!==ro.P);
-  let h = `<div><span>${nm[ro.P]}</span><span class="chip P">パーソナリティ</span></div>
-           <div><span>${nm[ro.A]}</span><span class="chip A">回答者A</span></div>
-           <div><span>${nm[ro.B]}</span><span class="chip B">回答者B</span></div>`;
-  if(ls.length) h += `<div><span class="ls">${ls.join('、')}</span><span class="chip L">リスナー</span></div>`;
+  let h = `<div><span>${nm[ro.P]}</span><span class="chip P">パーソナリティ（司会）</span></div>
+           <div><span>${nm[ro.A]}</span><span class="chip A">A派</span></div>
+           <div><span>${nm[ro.B]}</span><span class="chip B">B派</span></div>`;
+  if(ls.length) h += `<div><span class="ls">${ls.join('、')}</span><span class="chip L">聞き手</span></div>`;
   return h;
 }
 
 /* ---------- チュートリアル ---------- */
 let tutStep = 0;
 const TUT = [
-  ()=>`<h2>お悩みに、逆のアドバイスをする番組です</h2>
-      <p>お便りには2つの選択肢があります。回答者Aと回答者Bは、アプリが決めた立場でアドバイスします。</p>
-      <p class="dim" style="margin-top:12px">自分の本音と違っても大丈夫。番組なので、演じて楽しんでください。</p>`,
-  ()=>`<h2>役は4つ。毎回アプリが交代させます</h2>
-      <div class="cast">
-        <span class="chip A">回答者A</span><p>1つ目の選択肢をすすめる。30秒。</p>
-        <span class="chip B">回答者B</span><p>Aの意見を言い換えてから、2つ目の選択肢をすすめる。30秒。</p>
-        <span class="chip P">パーソナリティ</span><p>お便りを読む。2人の意見をまとめて、良かった点ともっと聞きたい点を伝える。40秒。</p>
-        <span class="chip L">リスナー</span><p>最後に「ここ良かった」を一言ずつ。拍手ボタンもどうぞ。15秒。</p>
+  ()=>`<h2>遊び方は3ステップ</h2>
+      <div class="steps3">
+        <div><span class="n">1</span><span>2択のお悩みが届く。<b>A派とB派</b>はアプリが決める（本音と違ってOK）</span></div>
+        <div><span class="n">2</span><span>A派→B派の順に、<b>理由を1つ</b>言う。B派は最初に「Aさんは〇〇ってことね」と言い換える</span></div>
+        <div><span class="n">3</span><span><b>パーソナリティ</b>が2人をまとめて「いいなと思った点」を返す。最後に聞き手が一言</span></div>
+      </div>
+      <div class="ex">
+        <div class="dim" style="font-size:13px;margin-bottom:4px">たとえば「安い遠い部屋 か 高い駅近か」なら</div>
+        <div><span class="who A">A派</span>安い方！浮いたお金で遊べるし</div>
+        <div><span class="who B">B派</span>お金が浮くのはいいよね。でも私は駅近。朝ゆっくり寝れる</div>
+        <div><span class="who P">司会</span>お金か時間か、ってことだね。「朝寝れる」は確かに大事！</div>
+        <div><span class="who L">聞き手</span>運動になるって発想よかった！</div>
       </div>`,
-  ()=>`<h2>ルールは3つだけ</h2>
-      <ol class="rules">
-        <li><b>勝ち負けはなし</b><span class="dim">どっちが正しいかは決めません</span></li>
-        <li><b>言い換えてから話す</b><span class="dim">「〇〇ということですね」と受け止めてから</span></li>
-        <li><b>困ったらヒント</b><span class="dim">ヒントを押すと話のタネが出ます。まわりも助けてOK</span></li>
-      </ol>`,
-  ()=>`<h2>みんなで聴取率を上げよう</h2>
-      <p>1通ごとに「受け止めチェック」があります。言い換え、良い点、もっと聞かせて。できた分だけ<b>チームの聴取率</b>が上がります。</p>
-      <p style="margin-top:12px">拍手でも少し上がります。たまに届く<b>金のはがき</b>はボーナスです。</p>
-      <p class="dim" style="margin-top:12px">勝ち負けではなく、チームで目指す目標です。最後に番組のランクが決まります。</p>`,
-  ()=>`<h2>画面より、話す人を見よう</h2>
-      <p>画面には、いま話す人と話し方のお手本（カンペ）だけが出ます。時間がきたら自動で次の人に進みます。</p>
-      <p style="margin-top:12px">早く話し終わったら「次の人へ」を押してください。</p>`
+  ()=>`<h2>画面のオレンジの枠だけ見ればOK</h2>
+      <div class="todo" style="margin-bottom:16px"><div class="me"><span class="nm">1さん</span>「安い部屋」派として、理由を1つ言おう</div><div class="others">ほかの人：うなずきながら聞こう</div></div>
+      <p>いま誰が何をするかは、このオレンジの枠に出ます。時間がきたら自動で次の人へ進みます。</p>
+      <p style="margin-top:12px">勝ち負けはなし。言い換えや「いいね」ができた分だけ、<b>チームの聴取率</b>が上がります。</p>
+      <p class="dim" style="margin-top:12px">スマホは机の真ん中に。画面より、話す人の顔を見よう。</p>`
 ];
 function renderTut(){
   document.getElementById('tutBody').innerHTML = TUT[tutStep]();
@@ -703,20 +716,22 @@ function renderPhase(t){
   const L = LETTERS[t.r], ro = rolesFor(t.r), nm = team.names;
   document.getElementById('roundLbl').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   const role = PHASE_ROLE[t.ph];
-  const chip = {A:'<span class="chip A">回答者A</span>',B:'<span class="chip B">回答者B</span>',P:'<span class="chip P">パーソナリティ</span>',L:'<span class="chip L">リスナー</span>'};
-  let who, what;
-  if(role==='L'){ who='リスナーのみんな'; what=chip.L+'パーソナリティ以外が一言ずつ'; }
-  else{
-    who = nm[ro[role]];
-    what = t.ph==='read' ? chip.P+'お便りを読み上げる'
-         : t.ph==='A' ? chip.A+`「${L.a}」をすすめる`
-         : t.ph==='B' ? chip.B+`「${L.b}」をすすめる`
-         : chip.P+'2人の意見を受け止める';
-  }
-  document.getElementById('who').textContent = who;
-  document.getElementById('what').innerHTML = what;
+  const n = { A:nm[ro.A], B:nm[ro.B], P:nm[ro.P] };
+  const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ</span>',L:'<span class="chip L">聞き手</span>'};
+  const TODO = {
+    read:[n.P, 'お便りを声に出して読もう', 'ほかの人：お悩みを聞こう。A派は'+n.A+'さん、B派は'+n.B+'さん'],
+    A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずきながら聞こう'],
+    B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, 'ほかの人：うなずきながら聞こう'],
+    P:[n.P, '2人の意見をまとめて、いいなと思った点を言おう', 'ほかの人：いいなと思ったら拍手ボタン'],
+    L:['聞き手', `${n.A}さんと${n.B}さんに「ここ良かった」を一言ずつ`, '言い終わったら「次の人へ」']
+  };
+  const td = TODO[t.ph];
+  document.getElementById('todoMe').innerHTML = `<span class="nm">${td[0]}${role==='L'?'':'さん'}</span>${td[1]}`;
+  document.getElementById('todoOthers').textContent = td[2];
+  document.getElementById('who').textContent = role==='L' ? '聞き手のみんな' : nm[ro[role]];
+  document.getElementById('what').innerHTML = role==='L' ? chip.L : chip[role];
   const kp = document.getElementById('script');
-  kp.innerHTML = SCRIPT[t.ph];
+  kp.innerHTML = SCRIPT[t.ph](L, n);
   kp.style.display = t.ph==='read' ? 'none' : '';
 
   const slot = document.getElementById('letterSlot');
@@ -726,8 +741,7 @@ function renderPhase(t){
       <div class="zip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div class="from">${L.from}</div>
       <div class="body">${L.text}</div>
-      <div class="greet">読み始めは「リスナーの〇〇さん、お便りありがとう！」</div>
-      <div class="pick"><div class="pa"><small>回答者Aがすすめる</small>${L.a}</div><div class="pb"><small>回答者Bがすすめる</small>${L.b}</div></div>
+      <div class="pick"><div class="pa"><small>A派（${n.A}さん）</small>${L.a}</div><div class="pb"><small>B派（${n.B}さん）</small>${L.b}</div></div>
     </div>`;
   }else{
     slot.innerHTML = `<div class="topic">今日のお悩み　<b>${L.a}</b> か <b>${L.b}</b> か</div>`;
@@ -740,10 +754,10 @@ function renderPhase(t){
   hint.classList.remove('show');
   if(t.ph==='A' || t.ph==='B'){
     helpBtn.style.display='';
-    hint.textContent = '話のタネ：' + (t.ph==='A' ? L.hintA : L.hintB);
+    hint.textContent = '話のタネ：' + (t.ph==='A' ? L.hintA : L.hintB) + '（どれか1つでOK）';
   }else if(t.ph==='P'){
     helpBtn.style.display='';
-    hint.textContent = '難しければ①だけでも大丈夫。2人の意見をくり返すだけでも、立派な受け止めです。';
+    hint.textContent = '難しければ「〇〇ってことですね」と2人の意見をくり返すだけでOK。それも立派な受け止めです。';
   }else{
     helpBtn.style.display='none';
   }
@@ -873,8 +887,16 @@ function finish(){
 /* ---------- 音（ファイル不要・その場で合成） ---------- */
 let ac = null;
 function audioInit(){ try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} }
+let muted = false;
+function toggleMute(){
+  muted = !muted;
+  const b = document.getElementById('muteBtn');
+  b.textContent = muted ? '音なし' : '音あり';
+  b.classList.toggle('off', muted);
+  b.setAttribute('aria-pressed', muted);
+}
 function tone(freq, start, dur, type='sine', vol=.18){
-  if(!ac) return;
+  if(!ac || muted) return;
   try{
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.value = freq;
@@ -890,7 +912,7 @@ function chime(){ tone(880,0,.25); tone(1175,.12,.35); }
 function beep(){ tone(660,0,.12,'square',.08); }
 function fanfare(){ [[784,0],[988,.1],[1175,.2],[1568,.32]].forEach(([f,t])=>tone(f,t,.4,'triangle',.16)); }
 function applause(){
-  if(!ac) return;
+  if(!ac || muted) return;
   try{
     for(let k=0;k<6;k++){
       const len = .06, buf = ac.createBuffer(1, ac.sampleRate*len, ac.sampleRate), d = buf.getChannelData(0);
