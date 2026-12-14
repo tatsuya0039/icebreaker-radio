@@ -3,239 +3,405 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b221d">
 <title>ウケトメ・ラジオ（仮）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#141a2e;          /* 濃紺のスタジオ */
-    --panel:#1e2640;
-    --panel2:#27304f;
-    --text:#eef1f8;
-    --sub:#a9b1c9;
-    --accent:#e8483c;      /* ON AIRランプ */
-    --navy:#3a5a9b;
-    --ok:#4fbf8a;
-    --radius:18px;
+    --bakelite:#2b221d;     /* ラジオ本体 */
+    --bakelite-2:#3a2e27;   /* 本体のパネル */
+    --grille:#241c18;
+    --ivory:#efe4cf;        /* 本体の文字 */
+    --ivory-dim:#b9a98f;
+    --amber:#f0b44c;        /* ダイヤルの灯り */
+    --amber-deep:#c9862a;
+    --tally:#e3342b;        /* ON AIRランプ */
+    --paper:#fdfcf8;        /* はがき */
+    --post-red:#d2352a;
+    --sketch:#f7f3e8;       /* カンペ */
+    --ink:#2f2a26;
+    --a:#8fc1cf;            /* 回答者A */
+    --b:#e9a7b8;            /* 回答者B */
+    --ui:"Zen Maru Gothic","Yu Gothic","游ゴシック","Hiragino Maru Gothic ProN",sans-serif;
+    --hand:"Klee One","Yu Mincho","游明朝",serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{min-height:100%}
   body{
-    font-family:"Yu Gothic","游ゴシック","YuGothic","Hiragino Sans","Noto Sans JP",sans-serif;
-    background:var(--bg);color:var(--text);
-    -webkit-font-smoothing:antialiased;
-    letter-spacing:.04em;line-height:1.7;
+    font-family:var(--ui);font-weight:500;color:var(--ivory);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #3b2f28 0%, transparent 70%),
+      var(--bakelite);
+    -webkit-font-smoothing:antialiased;letter-spacing:.03em;line-height:1.75;
   }
-  .app{max-width:520px;margin:0 auto;min-height:100%;padding:20px 18px 28px;display:flex;flex-direction:column}
-  .screen{display:none;flex:1;flex-direction:column;gap:16px;animation:fade .3s ease}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;padding:18px 18px 26px;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;gap:18px}
   .screen.active{display:flex}
-  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  h1{font-size:28px;font-weight:700;line-height:1.4}
-  h2{font-size:22px;font-weight:700;line-height:1.5}
   p{font-size:17px}
-  .sub{color:var(--sub);font-size:15px}
+  .dim{color:var(--ivory-dim);font-size:15px}
+  h1,h2{font-weight:900;line-height:1.35;letter-spacing:.02em}
+  h2{font-size:24px}
 
-  .onair{
-    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
-    border:2px solid #555c75;color:#555c75;border-radius:8px;padding:4px 12px;
-    font-weight:800;letter-spacing:.18em;font-size:15px;transition:.3s;
+  /* ON AIRランプ */
+  .lamp{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:9px;
+    padding:6px 14px 6px 11px;border-radius:6px;
+    background:#3a2420;color:#7a514a;font-weight:900;font-size:14px;letter-spacing:.14em;
+    border:1px solid #4a302a;
   }
-  .onair.lit{border-color:var(--accent);color:#fff;background:var(--accent);box-shadow:0 0 18px rgba(232,72,60,.65)}
-  .onair .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+  .lamp i{width:10px;height:10px;border-radius:50%;background:#6b3a33}
+  .lamp.on{background:var(--tally);color:#fff;border-color:#ff6a5f;box-shadow:0 0 0 3px rgba(227,52,43,.18),0 0 26px rgba(227,52,43,.55)}
+  .lamp.on i{background:#fff}
+  .lamp.flick{animation:flick .9s steps(1) 1}
+  @keyframes flick{0%{opacity:.2}12%{opacity:1}22%{opacity:.3}34%{opacity:1}100%{opacity:1}}
 
-  .card{background:var(--panel);border-radius:var(--radius);padding:20px}
-  .card.letter{background:#f4efe3;color:#2b2b33}
-  .card.letter .from{color:#7a6b4f;font-size:14px;margin-bottom:6px}
-  .card.letter p{font-size:18px}
-  .choices{display:flex;gap:10px;margin-top:12px}
-  .choice{flex:1;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;background:#e6dcc6}
-  .choice small{display:block;font-weight:400;font-size:12px;color:#6b604a}
-
-  button{font-family:inherit;cursor:pointer;border:none}
+  /* ボタン */
+  button,a.btn{font-family:var(--ui);cursor:pointer;border:none;-webkit-tap-highlight-color:transparent}
   .btn{
-    width:100%;padding:17px;border-radius:14px;font-size:18px;font-weight:700;
-    background:var(--navy);color:#fff;letter-spacing:.06em;
+    display:block;width:100%;padding:16px;border-radius:12px;text-align:center;text-decoration:none;
+    font-size:18px;font-weight:900;letter-spacing:.06em;
+    background:var(--amber);color:#3a2610;
+    box-shadow:0 3px 0 var(--amber-deep);
   }
-  .btn.red{background:var(--accent)}
-  .btn.ghost{background:transparent;color:var(--sub);border:1.5px solid #3b4566}
-  .btn:active{transform:scale(.98)}
-  .row{display:flex;gap:10px}
-  .row .btn{flex:1}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--amber-deep)}
+  .btn.red{background:var(--tally);color:#fff;box-shadow:0 3px 0 #9e2019}
+  .btn.quiet{background:transparent;color:var(--ivory-dim);box-shadow:none;border:1.5px solid #54443a}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
 
-  label{font-size:15px;color:var(--sub)}
-  .seg{display:flex;gap:8px;flex-wrap:wrap}
-  .seg button{flex:1;min-width:52px;padding:12px 0;border-radius:12px;background:var(--panel2);color:var(--text);font-size:18px;font-weight:700}
-  .seg button.on{background:var(--navy)}
+  /* タイトル */
+  .station{margin-top:28px}
+  .station .freq{font-size:15px;color:var(--amber);font-weight:700}
+  .station h1{font-size:38px;margin-top:4px}
+  .station .tagline{margin-top:10px;color:var(--ivory-dim)}
+
+  /* はがき */
+  .postcard{
+    position:relative;background:var(--paper);color:var(--ink);border-radius:4px;
+    padding:46px 18px 18px;box-shadow:0 10px 24px rgba(0,0,0,.35);
+    transform:rotate(-1.2deg);
+  }
+  .postcard .zip{position:absolute;top:14px;right:16px;display:flex;gap:4px}
+  .postcard .zip span{width:15px;height:20px;border:1.5px solid var(--post-red)}
+  .postcard .zip span:nth-child(3){margin-left:4px}
+  .postcard .stamp{position:absolute;top:12px;left:16px;font-size:11px;color:var(--post-red);border:1.5px solid var(--post-red);padding:2px 6px;border-radius:3px;font-weight:700}
+  .postcard .from{font-family:var(--hand);font-size:14px;color:#6f655a}
+  .postcard .body{font-family:var(--hand);font-size:19px;line-height:1.85;margin-top:6px;
+    background-image:linear-gradient(transparent calc(100% - 1px), #e4ddd0 1px);background-size:100% 1.85em}
+  .postcard .greet{margin-top:10px;font-size:13px;color:#8a7f72}
+  .postcard .pick{display:flex;gap:8px;margin-top:14px}
+  .postcard .pick div{flex:1;font-family:var(--ui);font-weight:700;font-size:15px;padding:8px 10px;border-radius:6px;line-height:1.4}
+  .postcard .pick .pa{background:#e3f0f3;border-left:4px solid #5f9aab}
+  .postcard .pick .pb{background:#f8e7ec;border-left:4px solid #c9768c}
+  .postcard .pick small{display:block;font-weight:500;font-size:12px;color:#7d746a}
+
+  /* チーム登録 */
+  .count{display:flex;gap:8px}
+  .count button{flex:1;padding:12px 0;border-radius:10px;background:var(--bakelite-2);color:var(--ivory);font-size:19px;font-weight:900;border:1.5px solid #4a3b32}
+  .count button.on{background:var(--amber);color:#3a2610;border-color:var(--amber)}
   .names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .names input{
-    width:100%;padding:12px;border-radius:12px;border:1.5px solid #3b4566;background:var(--panel2);
-    color:var(--text);font-size:16px;font-family:inherit;
-  }
+  .names input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #4a3b32;background:var(--grille);color:var(--ivory);font:500 16px var(--ui)}
+  .names input::placeholder{color:#7d6d5e}
+  .field-label{font-size:15px;color:var(--ivory-dim)}
 
-  /* チュートリアル */
-  .dots{display:flex;gap:8px;justify-content:center}
-  .dots span{width:8px;height:8px;border-radius:50%;background:#3b4566}
-  .dots span.on{background:var(--text)}
-  .role{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2f385a}
-  .role:last-child{border-bottom:none}
-  .tag{flex-shrink:0;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--panel2)}
-  .tag.A{background:#3a5a9b}.tag.B{background:#8a4fb0}.tag.P{background:var(--accent)}.tag.L{background:#4a5370}
-  .rule{display:flex;gap:12px;align-items:center;padding:10px 0}
-  .rule .num{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  /* チュートリアル（番組の台本ページ） */
+  .script-page{flex:1;background:var(--bakelite-2);border-radius:14px;padding:22px 20px;border:1px solid #4a3b32}
+  .pager{display:flex;gap:6px}
+  .pager span{flex:1;height:4px;border-radius:2px;background:#4a3b32}
+  .pager span.on{background:var(--amber)}
+  .script-page h2{margin:6px 0 14px}
+  .cast{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:start}
+  .chip{font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap;color:#2b221d}
+  .chip.A{background:var(--a)}.chip.B{background:var(--b)}.chip.P{background:var(--amber)}.chip.L{background:#cbbca3}
+  .rules{display:flex;flex-direction:column;gap:14px;counter-reset:r}
+  .rules li{list-style:none;padding-left:40px;position:relative}
+  .rules li::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;
+    background:var(--amber);color:#3a2610;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .rules b{display:block;font-size:18px}
 
   /* 放送画面 */
-  .topbar{display:flex;justify-content:space-between;align-items:center}
-  .round{font-size:15px;color:var(--sub);font-weight:700}
-  .total{font-size:13px;color:var(--sub)}
-  .speaker{text-align:center;padding:6px 0 0}
-  .speaker .who{font-size:40px;font-weight:800;line-height:1.3;word-break:break-all}
-  .speaker .what{font-size:17px;color:var(--sub);margin-top:4px}
-  .ringwrap{position:relative;width:170px;height:170px;margin:4px auto 0}
-  .reading .ringwrap{width:110px;height:110px}
-  .reading .ringwrap svg{width:110px;height:110px}
-  .reading .ringwrap .sec{font-size:32px}
-  .ringwrap svg{transform:rotate(-90deg)}
-  .ringwrap .sec{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}
-  .script{background:var(--panel);border-left:4px solid var(--navy);border-radius:12px;padding:14px 16px;font-size:17px}
-  .script b{color:#fff}
-  .hint{background:#2b3557;border-radius:12px;padding:12px 14px;font-size:15px;display:none}
-  .hint.show{display:block;animation:fade .25s}
-  .lookup{text-align:center;color:var(--sub);font-size:14px}
-  .mini{font-size:14px;color:var(--sub);background:var(--panel);border-radius:12px;padding:10px 14px}
-  .ctrl{display:flex;gap:10px}
-  .ctrl button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;background:var(--panel2);color:var(--text)}
+  .bar{display:flex;justify-content:space-between;align-items:center}
+  .meta{text-align:right;font-size:14px;color:var(--ivory-dim);line-height:1.5}
+  .meta b{color:var(--ivory);font-size:16px}
+  .now{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:2px}
+  .now .who{font-size:42px;font-weight:900;line-height:1.15;word-break:break-all}
+  .now .role{margin-top:8px;font-size:16px;color:var(--ivory-dim);line-height:1.5}
+  .now .role .chip{margin-right:6px;vertical-align:1px}
+  .now .sec{font-size:56px;font-weight:900;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(240,180,76,.35)}
+  .now .sec.hurry{color:var(--tally);text-shadow:0 0 18px rgba(227,52,43,.45)}
 
-  .change{align-items:center;justify-content:center;text-align:center}
-  .change .big{font-size:30px;font-weight:800}
-  .lineup{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .lineup div{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700}
-  .center{text-align:center}
+  /* 選局ダイヤル */
+  .dial{
+    position:relative;border-radius:10px;padding:10px 10px 12px;
+    background:linear-gradient(#1e1714,#1a1411);border:2px solid #4a3b32;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.6);
+  }
+  .dial .glass{position:relative;height:58px;border-radius:6px;overflow:hidden;
+    background:radial-gradient(90% 120% at 50% 100%, rgba(240,180,76,.22), rgba(240,180,76,.06) 60%, transparent), #2a1f17}
+  .dial .ticks{position:absolute;left:0;right:0;top:0;height:14px;
+    background:repeating-linear-gradient(90deg, rgba(240,180,76,.55) 0 1px, transparent 1px 8px);opacity:.7}
+  .dial .ticks::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg, rgba(240,180,76,.9) 0 1.5px, transparent 1.5px 40px)}
+  .dial .bands{position:absolute;left:0;right:0;bottom:0;top:16px;display:flex}
+  .dial .band{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(240,180,76,.45);
+    border-left:1px dashed rgba(240,180,76,.22);white-space:nowrap;overflow:hidden;transition:color .3s,background .3s}
+  .dial .band:first-child{border-left:none}
+  .dial .band.cur{color:#ffe1a6;background:rgba(240,180,76,.16);text-shadow:0 0 10px rgba(240,180,76,.8)}
+  .dial .band.done{color:rgba(240,180,76,.25)}
+  .dial .needle{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--tally);
+    box-shadow:0 0 8px rgba(227,52,43,.9);transition:left 1s linear}
+  .dial .knob{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#8a7866}
+
+  /* お悩みの付箋（読み上げ後） */
+  .topic{font-family:var(--hand);font-size:16px;color:var(--ink);background:var(--paper);border-radius:4px;padding:10px 14px;box-shadow:0 6px 14px rgba(0,0,0,.3);transform:rotate(.6deg)}
+  .topic b{font-family:var(--ui);font-weight:700}
+
+  /* カンペ */
+  .kanpe{
+    position:relative;background:var(--sketch);color:var(--ink);border-radius:3px 3px 6px 6px;
+    padding:26px 18px 16px;box-shadow:0 8px 18px rgba(0,0,0,.35);
+    font-family:var(--hand);font-size:19px;line-height:1.8;
+  }
+  .kanpe::before{content:"";position:absolute;top:8px;left:14px;right:14px;height:8px;
+    background:radial-gradient(circle at 4px 4px,#9c8f7c 2.2px,transparent 2.6px) 0 0/18px 8px repeat-x}
+  .kanpe b{font-weight:600;background:linear-gradient(transparent 62%, #ffe08a 62%)}
+  .kanpe .step{display:block}
+
+  .hint{display:none;background:var(--bakelite-2);border-left:4px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:15px}
+  .hint.show{display:block}
+  .look{text-align:center;font-size:14px;color:#8a7866}
+  .ctrl{display:flex;gap:8px;margin-top:auto}
+  .ctrl button{flex:1}
+  .ctrl button.go{flex:1.4}
+  .ctrl button{padding:14px 6px;border-radius:10px;font-size:15px;font-weight:700;background:var(--bakelite-2);color:var(--ivory);border:1.5px solid #4a3b32}
+  .ctrl button.go{background:var(--amber);color:#3a2610;border-color:var(--amber)}
+
+  /* 役割チェンジ / ラインナップ */
+  .lineup{display:flex;flex-direction:column;gap:8px}
+  .lineup div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:var(--bakelite-2);border:1px solid #4a3b32;font-size:18px;font-weight:700}
+  .lineup .ls{font-size:15px;font-weight:500;color:var(--ivory-dim)}
+  .change{justify-content:center}
+  .change .next{font-size:30px;font-weight:900}
+
+  /* エンディング */
+  .count-big{font-size:72px;font-weight:900;color:var(--amber);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+  .thin{height:6px;border-radius:3px;background:#3a2e27;overflow:hidden}
+  .thin i{display:block;height:100%;background:var(--amber);transition:width 1s linear}
+
+  /* 聴取率メーター */
+  .rating{display:flex;align-items:center;gap:10px}
+  .rating .lbl{font-size:13px;color:var(--ivory-dim);white-space:nowrap}
+  .rating .track{flex:1;height:10px;border-radius:5px;background:#1f1814;border:1px solid #4a3b32;overflow:hidden}
+  .rating .fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber-deep),var(--amber));transition:width .6s ease}
+  .rating .val{font-size:15px;font-weight:900;color:var(--amber);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* 拍手 */
+  .clap{display:none;width:100%;padding:14px;border-radius:12px;font-size:19px;font-weight:900;
+    background:#f3d9a0;color:#3a2610;border:none;box-shadow:0 3px 0 #b98d3d;position:relative;overflow:visible}
+  .clap.show{display:block}
+  .clap:active{transform:translateY(2px);box-shadow:0 1px 0 #b98d3d}
+  .clap .n{font-variant-numeric:tabular-nums;margin-left:6px;opacity:.75;font-size:16px}
+  .pop{position:absolute;font-size:26px;pointer-events:none;animation:pop .8s ease-out forwards}
+  @keyframes pop{from{opacity:1;transform:translate(0,0) scale(.8)}to{opacity:0;transform:translate(var(--dx),-70px) scale(1.25)}}
+
+  /* お便り抽選 */
+  .drawbox{position:relative;padding-top:6px}
+  .drawbox .postcard{transform:rotate(-1.5deg)}
+  .drawbox .postcard.spin .from,.drawbox .postcard.spin .body{filter:blur(1.5px);opacity:.7}
+  .drawbox .postcard.gold{background:linear-gradient(135deg,#fff3c4,#f5d36b 55%,#fff0b8);}
+  .drawbox .postcard.gold .zip span{border-color:#a8781a}
+  .goldtag{display:none;position:absolute;right:10px;top:-8px;z-index:2;background:var(--tally);color:#fff;font-weight:900;font-size:14px;
+    padding:4px 12px;border-radius:999px;transform:rotate(4deg);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .goldtag.show{display:block;animation:stamp .35s ease-out}
+  @keyframes stamp{from{transform:rotate(4deg) scale(1.8);opacity:0}to{transform:rotate(4deg) scale(1);opacity:1}}
+
+  /* 受け止めチェック */
+  .checks{display:flex;flex-direction:column;gap:10px}
+  .checks button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 14px;border-radius:12px;
+    background:var(--bakelite-2);color:var(--ivory);border:1.5px solid #4a3b32;font-size:17px;font-weight:700;line-height:1.45}
+  .checks button .box{flex-shrink:0;width:28px;height:28px;border-radius:7px;border:2px solid #7d6d5e;display:flex;align-items:center;justify-content:center;font-size:18px;color:transparent}
+  .checks button.on{border-color:var(--amber);background:#45362a}
+  .checks button.on .box{background:var(--amber);border-color:var(--amber);color:#3a2610}
+  .checks button small{display:block;font-weight:500;font-size:13px;color:var(--ivory-dim)}
+  .plus{font-size:14px;color:var(--amber);font-weight:700;margin-left:auto;white-space:nowrap}
+
+  /* 番組ランク */
+  .rank{background:var(--bakelite-2);border:1.5px solid #4a3b32;border-radius:14px;padding:16px 18px}
+  .rank .pct{font-size:54px;font-weight:900;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
+  .rank .pct small{font-size:22px}
+  .rank .title{font-size:22px;font-weight:900;margin-top:8px}
+  .rank .note{font-size:14px;color:var(--ivory-dim);margin-top:4px}
+  .rank .ladder{display:flex;gap:6px;margin-top:12px}
+  .rank .ladder span{flex:1;font-size:12px;text-align:center;padding:4px 0;border-radius:6px;background:#2a201b;color:#7d6d5e;font-weight:700}
+  .rank .ladder span.on{background:var(--amber);color:#3a2610}
+
+  @media (prefers-reduced-motion: reduce){
+    .pop,.goldtag.show{animation:none}
+    .lamp.flick{animation:none}
+    .dial .needle,.thin i{transition:none}
+  }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- 0 タイトル -->
+  <!-- タイトル -->
   <section class="screen active" id="s-title">
-    <div class="onair" id="air0"><span class="dot"></span>ON AIR</div>
-    <div style="margin-top:20px">
-      <p class="sub">お悩み相談番組</p>
+    <div class="lamp" id="lamp0"><i></i>ON AIR</div>
+    <div class="station">
+      <div class="freq">FM 76.5　お悩み相談の時間</div>
       <h1 id="showName">ウケトメ・ラジオ（仮）</h1>
+      <p class="tagline">リスナーから届いたお悩みに、チームのみんなで答える番組です。</p>
     </div>
-    <div class="card">
-      <p>リスナーから届いたお悩みに、チームのみんなで答える番組です。</p>
-      <p class="sub" style="margin-top:8px">スマホはチームで1台だけ。机の真ん中に置いてください。</p>
+    <div class="postcard" style="margin-top:8px">
+      <div class="stamp">郵便はがき</div>
+      <div class="zip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="from">番組スタッフより</div>
+      <div class="body">スマホはチームで1台だけ。机の真ん中に置いて、話す人の顔を見ながら参加してください。</div>
     </div>
     <div style="flex:1"></div>
-    <button class="btn" onclick="go('s-team')">はじめる</button>
+    <button class="btn" onclick="go('s-team')">チームを登録する</button>
   </section>
 
-  <!-- 1 チーム登録 -->
+  <!-- チーム登録 -->
   <section class="screen" id="s-team">
-    <h2>チームの人数は？</h2>
-    <div class="seg" id="seg"></div>
-    <label>呼び名（空欄なら「1さん」などになります）</label>
+    <h2>チームは何人ですか</h2>
+    <div class="count" id="seg"></div>
+    <div class="field-label">番組で呼ぶ名前（空欄なら「1さん」などになります）</div>
     <div class="names" id="names"></div>
     <div style="flex:1"></div>
-    <button class="btn" onclick="saveTeam()">チュートリアルへ</button>
+    <button class="btn" onclick="saveTeam()">番組の説明を見る</button>
   </section>
 
-  <!-- 2 チュートリアル -->
+  <!-- チュートリアル -->
   <section class="screen" id="s-tut">
-    <div class="dots" id="tutDots"></div>
-    <div class="card" id="tutBody" style="flex:1"></div>
+    <div class="pager" id="tutDots"></div>
+    <div class="script-page" id="tutBody"></div>
     <div class="row">
-      <button class="btn ghost" id="tutBack" onclick="tut(-1)">もどる</button>
+      <button class="btn quiet" id="tutBack" onclick="tut(-1)">もどる</button>
       <button class="btn" id="tutNext" onclick="tut(1)">次へ</button>
     </div>
   </section>
 
-  <!-- 3 スタンバイ -->
+  <!-- スタンバイ -->
   <section class="screen" id="s-ready">
-    <div class="onair"><span class="dot"></span>ON AIR</div>
-    <h2 style="margin-top:12px">スタンバイOK</h2>
-    <p>進行役の「せーの」の合図で、全チーム同時にスタートします。</p>
-    <div class="card">
-      <p class="sub">最初の放送</p>
-      <div class="lineup" id="firstLineup"></div>
-    </div>
+    <div class="lamp"><i></i>ON AIR</div>
+    <h2>本番まで、あと少し</h2>
+    <p>進行役の「せーの」に合わせて、全チーム同時に放送を始めます。</p>
+    <div class="field-label">最初のお便りの担当</div>
+    <div class="lineup" id="firstLineup"></div>
     <div style="flex:1"></div>
-    <button class="btn red" onclick="startShow()">放送スタート</button>
+    <button class="btn red" onclick="startShow()">放送を始める</button>
   </section>
 
-  <!-- 4 放送中 -->
+  <!-- 放送中 -->
   <section class="screen" id="s-live">
-    <div class="topbar">
-      <div class="onair lit"><span class="dot"></span>ON AIR</div>
-      <div style="text-align:right">
-        <div class="round" id="roundLbl">1通目 / 3</div>
-        <div class="total" id="totalLbl">番組のこり 0:00</div>
+    <div class="bar">
+      <div class="lamp on" id="lampLive"><i></i>ON AIR</div>
+      <div class="meta"><b id="roundLbl">1通目 / 3</b><br><span id="totalLbl">番組のこり 0:00</span></div>
+    </div>
+
+    <div class="now">
+      <div>
+        <div class="who" id="who">-</div>
+        <div class="role" id="what">-</div>
       </div>
-    </div>
-    <div class="speaker">
-      <div class="who" id="who">-</div>
-      <div class="what" id="what">-</div>
-    </div>
-    <div class="ringwrap">
-      <svg width="170" height="170" viewBox="0 0 170 170">
-        <circle cx="85" cy="85" r="74" stroke="#27304f" stroke-width="12" fill="none"/>
-        <circle id="ring" cx="85" cy="85" r="74" stroke="#3a5a9b" stroke-width="12" fill="none"
-          stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="0"/>
-      </svg>
       <div class="sec" id="sec">0</div>
     </div>
+
+    <div class="dial" aria-hidden="true">
+      <div class="glass">
+        <div class="ticks"></div>
+        <div class="bands" id="bands"></div>
+        <div class="needle" id="needle" style="left:0"></div>
+      </div>
+    </div>
+
+    <div class="rating"><span class="lbl">聴取率</span><div class="track"><div class="fill" id="rateFill"></div></div><span class="val" id="rateVal">0%</span></div>
     <div id="letterSlot"></div>
-    <div class="script" id="script"></div>
+    <div class="kanpe" id="script"></div>
     <div class="hint" id="hint"></div>
-    <p class="lookup">画面ではなく、話している人を見よう</p>
+    <button class="clap" id="clapBtn" onclick="clap(event)">👏 拍手で受け止める<span class="n" id="clapN"></span></button>
+    <p class="look">画面ではなく、話している人を見よう</p>
     <div class="ctrl">
-      <button id="helpBtn" onclick="toggleHint()">ヘルプ</button>
+      <button id="helpBtn" onclick="toggleHint()">ヒント</button>
       <button id="pauseBtn" onclick="togglePause()">一時停止</button>
-      <button onclick="skip()">次の人へ</button>
+      <button class="go" onclick="skip()">次の人へ</button>
     </div>
   </section>
 
-  <!-- 5 役割チェンジ -->
-  <section class="screen change" id="s-change">
-    <p class="sub">役割チェンジ</p>
-    <div class="big" id="chgTitle">2通目</div>
+  <!-- 役割チェンジ -->
+  <section class="screen" id="s-change">
+    <div class="bar">
+      <div class="lamp on"><i></i>ON AIR</div>
+      <div class="meta"><b id="chgTitle">1通目</b><br><span id="chgSec"></span></div>
+    </div>
+    <h2 id="drawHead">お便りを抽選中…</h2>
+    <div class="drawbox">
+      <div class="goldtag" id="goldTag">金のはがき！ 聴取率ボーナス</div>
+      <div class="postcard spin" id="drawCard">
+        <div class="stamp">郵便はがき</div>
+        <div class="zip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="from" id="drawFrom">ラジオネーム：……</div>
+        <div class="body" id="drawBody">たくさんのお便りが届いています</div>
+      </div>
+    </div>
+    <div class="field-label">この回の担当</div>
     <div class="lineup" id="chgLineup"></div>
-    <p class="sub" id="chgSec" style="margin-top:12px"></p>
   </section>
 
-  <!-- 6 エンディング -->
+  <!-- 受け止めチェック -->
+  <section class="screen" id="s-check">
+    <div class="bar">
+      <div class="lamp on"><i></i>ON AIR</div>
+      <div class="meta"><b id="chkTitle">1通目</b><br><span id="chkSec"></span></div>
+    </div>
+    <h2>受け止めチェック</h2>
+    <p class="dim">今の放送でできたことを、みんなで押そう。できた分だけ聴取率が上がります。</p>
+    <div class="checks" id="checks"></div>
+    <div class="rating"><span class="lbl">聴取率</span><div class="track"><div class="fill" id="rateFill2"></div></div><span class="val" id="rateVal2">0%</span></div>
+    <div style="flex:1"></div>
+    <button class="btn" onclick="skip()">チェックできた</button>
+  </section>
+
+  <!-- エンディング -->
   <section class="screen" id="s-end">
-    <div class="topbar">
-      <div class="onair lit"><span class="dot"></span>ON AIR</div>
-      <div class="total" id="endTotal"></div>
+    <div class="bar">
+      <div class="lamp on"><i></i>ON AIR</div>
+      <div class="meta" id="endTotal"></div>
     </div>
-    <h2>エンディング<br>今日の「神受け止め」は？</h2>
-    <div class="card">
-      <p>今日いちばん「受け止めてもらえた！」「その返しうれしい！」と思った一言を、チームで1つ選んでください。</p>
-      <p class="sub" style="margin-top:10px">選んだら、代表の人が全体に紹介します（指名されたチームだけ）。</p>
+    <h2>エンディング</h2>
+    <div class="rank">
+      <div class="dim">今日の聴取率</div>
+      <div class="pct"><span id="rankPct">0</span><small>%</small></div>
+      <div class="title" id="rankTitle">集計中…</div>
+      <div class="note" id="rankNote"></div>
+      <div class="ladder" id="ladder"></div>
     </div>
-    <div class="ringwrap">
-      <svg width="170" height="170">
-        <circle cx="85" cy="85" r="74" stroke="#27304f" stroke-width="12" fill="none"/>
-        <circle id="ring2" cx="85" cy="85" r="74" stroke="#e8483c" stroke-width="12" fill="none"
-          stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="0"/>
-      </svg>
-      <div class="sec" id="sec2">60</div>
+    <div class="kanpe">
+      <span class="step">今日いちばん<b>「受け止めてもらえた」</b>と感じた一言を、チームで1つ選ぼう。</span>
+      <span class="step" style="margin-top:8px">指名されたチームは、代表の人が全体に紹介します。</span>
     </div>
+    <div class="count-big" id="sec2" style="font-size:52px">45</div>
+    <div class="thin"><i id="bar2" style="width:100%"></i></div>
     <div style="flex:1"></div>
-    <button class="btn ghost" onclick="finish()">選び終わった</button>
+    <button class="btn quiet" onclick="finish()">選び終わった</button>
   </section>
 
-  <!-- 7 放送終了 -->
+  <!-- 放送終了 -->
   <section class="screen" id="s-fin">
-    <div class="onair"><span class="dot"></span>ON AIR</div>
-    <h1 style="margin-top:16px">放送終了</h1>
-    <p>おつかれさまでした！<br>違う意見を言っても、ちゃんと受け止めてもらえましたか？</p>
-    <div class="card" id="surveyCard" style="display:none">
-      <p>最後に1分だけアンケートにご協力ください。</p>
-      <a id="surveyLink" class="btn red" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank">アンケートを開く</a>
+    <div class="lamp"><i></i>ON AIR</div>
+    <h2>本日の放送は終了しました</h2>
+    <p>違う意見を言っても、ちゃんと受け止めてもらえましたか。</p>
+    <div id="surveyCard" style="display:none">
+      <p class="dim" style="margin-bottom:10px">最後に1分だけアンケートにご協力ください。</p>
+      <a id="surveyLink" class="btn red" target="_blank" rel="noopener">アンケートに答える</a>
     </div>
     <div style="flex:1"></div>
-    <button class="btn ghost" onclick="location.reload()">最初にもどる</button>
+    <button class="btn quiet" onclick="location.reload()">最初の画面にもどる</button>
   </section>
 
 </div>
@@ -244,38 +410,105 @@
 /* ===================== 設定（ここを書き換えればOK） ===================== */
 const SHOW_NAME = "ウケトメ・ラジオ（仮）";
 const SURVEY_URL = "";            // アンケートのURL（空欄なら非表示）
-const TIME = { read:15, A:30, B:30, P:40, L:20, change:4, ending:60 };
+const TIME = { draw:4, read:12, A:30, B:30, P:40, L:15, check:10, ending:45 };
 
-const LETTERS = [
-  {
-    from:"ラジオネーム：節約したい新入生",
-    text:"春から一人暮らしです。家賃が安いけど駅から遠い部屋と、家賃が高いけど駅近の部屋、どっちがいいと思いますか？",
-    a:"安くて遠い部屋", b:"高くて駅近の部屋",
-    hintA:"浮いたお金を遊びや貯金に回せる／毎日歩けば運動になる",
-    hintB:"朝ギリギリまで寝られる／雨の日や夜道も安心"
-  },
-  {
-    from:"ラジオネーム：猫に片思い中",
-    text:"友達の家の猫に好かれたいです。毎回たくさん構うのと、あえて放っておくの、どっちが近道ですか？",
-    a:"毎回たくさん構う", b:"あえて放っておく",
-    hintA:"気持ちは行動で伝えるもの／慣れてもらうには会う回数",
-    hintB:"猫は追われると逃げる／向こうから来たときが本当の仲良し"
-  },
-  {
-    from:"ラジオネーム：言えない班員",
-    text:"授業の班で、なかなか自分の意見が言えません。思い切って言ってみるべきか、まずは聞き役に徹するべきか、迷っています。",
-    a:"思い切って言ってみる", b:"まずは聞き役に徹する",
-    hintA:"言わないと考えは伝わらない／1回言えば2回目は楽になる",
-    hintB:"聞くことも立派な貢献／話を聞いてから言う方が伝わりやすい"
-  }
+const LETTER_POOL = [
+  /* ---- 1通目：普通の悩み ---- */
+  [
+    { from:"ラジオネーム：節約したい新入生",
+      text:"春から一人暮らしです。家賃が安いけど駅から遠い部屋と、家賃が高いけど駅近の部屋、どっちがいいと思いますか？",
+      a:"安くて遠い部屋", b:"高くて駅近の部屋",
+      hintA:"浮いたお金を遊びや貯金に回せる／毎日歩けば運動になる",
+      hintB:"朝ギリギリまで寝られる／雨の日や夜道も安心" },
+    { from:"ラジオネーム：1限が天敵",
+      text:"1限がある日の朝、ちゃんと朝ごはんを食べるか、ギリギリまで寝るか、毎回迷います。どっちがいいですか？",
+      a:"朝ごはんを食べる", b:"ギリギリまで寝る",
+      hintA:"お腹が空いてると授業に集中できない／1日のリズムが整う",
+      hintB:"眠いと結局授業に集中できない／昼ごはんをしっかり食べればOK" },
+    { from:"ラジオネーム：旅行係に任命された",
+      text:"友達4人で旅行に行きます。行き先や時間をきっちり計画するか、ノープランで行くか、どっちが楽しいですか？",
+      a:"きっちり計画する", b:"ノープランで行く",
+      hintA:"行きたい場所を逃さない／待ち時間や迷子が減る",
+      hintB:"予定外の出会いが思い出になる／時間に追われない" },
+    { from:"ラジオネーム：締め切りと戦う者",
+      text:"レポート課題、出たらすぐに少しずつ進めるか、締め切り前に一気に集中して仕上げるか。どっちがいいと思いますか？",
+      a:"すぐに少しずつ進める", b:"締め切り前に一気に仕上げる",
+      hintA:"直前に焦らなくていい／見直す時間がとれる",
+      hintB:"集中力が一番高まる／ダラダラ時間を使わない" },
+    { from:"ラジオネーム：プレゼント選び迷子",
+      text:"友達の誕生日プレゼント、サプライズで選ぶか、欲しいものを本人に聞くか、どっちがいいですか？",
+      a:"サプライズで選ぶ", b:"欲しいものを聞く",
+      hintA:"選んでくれた気持ちがうれしい／開ける瞬間がワクワクする",
+      hintB:"確実に使ってもらえる／お互いに気をつかわない" }
+  ],
+  /* ---- 2通目：ちょっと変な悩み ---- */
+  [
+    { from:"ラジオネーム：猫に片思い中",
+      text:"友達の家の猫に好かれたいです。毎回たくさん構うのと、あえて放っておくの、どっちが近道ですか？",
+      a:"毎回たくさん構う", b:"あえて放っておく",
+      hintA:"気持ちは行動で伝えるもの／慣れてもらうには会う回数",
+      hintB:"猫は追われると逃げる／向こうから来たときが本当の仲良し" },
+    { from:"ラジオネーム：宇宙人と文通中",
+      text:"文通している宇宙人に「地球の一番いいところ」を1つだけ教えることになりました。食べ物と音楽、どっちを教えるべきですか？",
+      a:"食べ物", b:"音楽",
+      hintA:"おいしいは言葉がなくても伝わる／国ごとに種類が多くて飽きない",
+      hintB:"気持ちを共有できる／宇宙人も一緒に歌えるかも" },
+    { from:"ラジオネーム：タイムマシン当選者",
+      text:"商店街のくじでタイムマシンが当たりました。1回だけ使えます。過去と未来、どっちに行くべきですか？",
+      a:"過去に行く", b:"未来に行く",
+      hintA:"懐かしい場面をもう一度見られる／歴史の真相がわかる",
+      hintB:"見たことのない世界が見られる／自分の将来が少しわかる" },
+    { from:"ラジオネーム：分身したい大学生",
+      text:"自分のクローンが1日だけできることになりました。授業に行かせるか、バイトに行かせるか、どっちがいいですか？",
+      a:"授業に行かせる", b:"バイトに行かせる",
+      hintA:"自分は家でゆっくりできる／出席は確保できる",
+      hintB:"お金が増える／授業は自分で受けた方が身につく" },
+    { from:"ラジオネーム：季節に迷う人",
+      text:"これから一生、夏か冬のどちらかしか来ない世界になるそうです。どっちの世界に住みたいですか？",
+      a:"ずっと夏", b:"ずっと冬",
+      hintA:"海やお祭りが毎日楽しめる／服が少なくて済む",
+      hintB:"鍋とこたつが最高／寒いのは着こめばなんとかなる" }
+  ],
+  /* ---- 3通目：PBLに近い悩み ---- */
+  [
+    { from:"ラジオネーム：言えない班員",
+      text:"授業の班で、なかなか自分の意見が言えません。思い切って言ってみるべきか、まずは聞き役に徹するべきか、迷っています。",
+      a:"思い切って言ってみる", b:"まずは聞き役に徹する",
+      hintA:"言わないと考えは伝わらない／1回言えば2回目は楽になる",
+      hintB:"聞くことも立派な貢献／話を聞いてから言う方が伝わりやすい" },
+    { from:"ラジオネーム：班長に推されそう",
+      text:"新しい班で、リーダーを1人決めるか、全員平等で進めるかでもめています。どっちがいいと思いますか？",
+      a:"リーダーを1人決める", b:"全員平等で進める",
+      hintA:"決めるのが早くなる／困ったときの相談先がはっきりする",
+      hintB:"全員が意見を言いやすい／1人に負担が集中しない" },
+    { from:"ラジオネーム：脱線注意報",
+      text:"班の話し合いが、よく雑談で脱線します。すぐに本題に戻すべきか、少しは楽しむべきか、どっちがいいですか？",
+      a:"すぐに本題に戻す", b:"少しは脱線を楽しむ",
+      hintA:"時間内に終わらせられる／集中が続く",
+      hintB:"仲良くなると意見が言いやすくなる／雑談からアイデアが出ることもある" },
+    { from:"ラジオネーム：多数決モヤモヤ",
+      text:"班で意見が割れたとき、多数決ですぐ決めるか、全員が納得するまで話し合うか、どっちがいいと思いますか？",
+      a:"多数決ですぐ決める", b:"納得するまで話し合う",
+      hintA:"時間がかからない／決まったことに全員で取り組める",
+      hintB:"少数派の意見も活かせる／あとで不満が出にくい" },
+    { from:"ラジオネーム：スライド職人（見習い）",
+      text:"班の発表スライド、1人がまとめて作るか、全員で分担して作るか、どっちがいいですか？",
+      a:"1人がまとめて作る", b:"全員で分担して作る",
+      hintA:"デザインや話の流れがそろう／修正がしやすい",
+      hintB:"全員が内容を理解できる／1人に負担が集中しない" }
+  ]
 ];
+let LETTERS = [];
+function pickLetters(){
+  LETTERS = LETTER_POOL.map(stage => stage[Math.floor(Math.random()*stage.length)]);
+}
 
 const SCRIPT = {
-  read:"パーソナリティがお便りを読み上げます。<br><b>「リスナーの〇〇さん、お便りありがとう！」</b>",
-  A:"<b>「わたしは〇〇派です。理由は…」</b>",
-  B:"<b>「Aさんは〇〇ということですね。」</b><br>そのうえで<br><b>「わたしは△△派です。理由は…」</b>",
-  P:"<b>「おふたりとも、ありがとう！」</b><br>①「Aさんは〇〇、Bさんは△△ということですね」<br>②「〇〇がいいなと思いました」<br>③「〇〇をもっと聞かせてください」",
-  L:"リスナーのみんなが一言ずつ。<br><b>「〇〇さんの、ここ良かった！」</b>"
+  read:'<span class="step">お便りを読み上げよう</span><span class="step"><b>「リスナーの〇〇さん、お便りありがとう！」</b></span>',
+  A:'<span class="step"><b>「わたしは〇〇派です」</b></span><span class="step">「理由は…」</span>',
+  B:'<span class="step">まず受け止めて <b>「Aさんは〇〇ということですね」</b></span><span class="step">そのうえで「わたしは△△派です。理由は…」</span>',
+  P:'<span class="step">①「Aさんは〇〇、Bさんは△△ということですね」</span><span class="step">②<b>「〇〇がいいなと思いました」</b></span><span class="step">③「〇〇をもっと聞かせてください」</span>',
+  L:'<span class="step">リスナーのみんなが一言ずつ</span><span class="step"><b>「〇〇さんの、ここ良かった！」</b></span>'
 };
 /* ===================================================================== */
 
@@ -284,10 +517,23 @@ document.title = SHOW_NAME;
 
 let team = { n:6, names:[] };
 let timeline = [], idx = 0, remain = 0, paused = false, ticker = null, hintOn = false;
+const PHASES = ['read','A','B','P','L'];
 const PHASE_ROLE = { read:'P', A:'A', B:'B', P:'P', L:'L' };
-const ROLE_NAME = { A:'回答者A', B:'回答者B', P:'パーソナリティ', L:'リスナー' };
+const BAND_LABEL = { read:'お便り', A:'A', B:'B', P:'パーソナリティ', L:'リスナー' };
+const CHECKS = [
+  {t:'回答者Bが、Aの意見を言い換えた', s:'「〇〇ということですね」があった'},
+  {t:'パーソナリティが、良い点を伝えた', s:'「〇〇がいいなと思いました」があった'},
+  {t:'「もっと聞かせて」が出た', s:'わからない・気になるを言えた'}
+];
+const RANKS = [
+  {min:0,  name:'ミニFM', note:'まずは身内で盛り上がる、手づくりの番組'},
+  {min:40, name:'地方局', note:'地元で愛される、安心して聴ける番組'},
+  {min:70, name:'全国ネット', note:'誰の声もちゃんと拾う、人気番組'},
+  {min:90, name:'伝説の神回', note:'受け止め上手しかいない、語り継がれる放送'}
+];
+let score = { checks:[], claps:[], gold:[] };
+const ROUND_SEC = PHASES.reduce((s,p)=>s+TIME[p],0);
 
-/* ---------- 画面遷移 ---------- */
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -301,6 +547,7 @@ function renderTeam(){
   [3,4,5,6,7].forEach(k=>{
     const b = document.createElement('button');
     b.textContent = k+'人';
+    b.setAttribute('aria-pressed', k===team.n);
     if(k===team.n) b.classList.add('on');
     b.onclick = ()=>{ team.n=k; renderTeam(); };
     seg.appendChild(b);
@@ -310,9 +557,8 @@ function renderTeam(){
   box.innerHTML = '';
   for(let i=0;i<team.n;i++){
     const inp = document.createElement('input');
-    inp.placeholder = (i+1)+'さん';
-    inp.maxLength = 8;
-    inp.value = old[i] || '';
+    inp.placeholder = (i+1)+'さん'; inp.maxLength = 8; inp.value = old[i] || '';
+    inp.setAttribute('aria-label', (i+1)+'人目の呼び名');
     box.appendChild(inp);
   }
 }
@@ -321,54 +567,57 @@ function saveTeam(){
   tutStep = 0; renderTut(); go('s-tut');
 }
 
-/* ---------- 役割の割り当て ---------- */
-/* 6人なら3ラウンドで全員がちょうど1回ずつ回答者になる */
+/* ---------- 役割の割り当て（6人なら全員がちょうど1回ずつ回答者） ---------- */
 function rolesFor(r){
   const n = team.n;
-  const A = (2*r) % n, B = (2*r+1) % n, P = (2*r+2) % n;
-  return { A, B, P };
+  return { A:(2*r)%n, B:(2*r+1)%n, P:(2*r+2)%n };
 }
 function lineupHTML(r){
   const ro = rolesFor(r), nm = team.names;
-  const listeners = nm.filter((_,i)=>i!==ro.A && i!==ro.B && i!==ro.P);
-  let h = `<div><span>${nm[ro.P]}</span><span class="tag P">パーソナリティ</span></div>
-           <div><span>${nm[ro.A]}</span><span class="tag A">回答者A</span></div>
-           <div><span>${nm[ro.B]}</span><span class="tag B">回答者B</span></div>`;
-  if(listeners.length) h += `<div><span style="font-size:15px">${listeners.join('・')}</span><span class="tag L">リスナー</span></div>`;
+  const ls = nm.filter((_,i)=>i!==ro.A && i!==ro.B && i!==ro.P);
+  let h = `<div><span>${nm[ro.P]}</span><span class="chip P">パーソナリティ</span></div>
+           <div><span>${nm[ro.A]}</span><span class="chip A">回答者A</span></div>
+           <div><span>${nm[ro.B]}</span><span class="chip B">回答者B</span></div>`;
+  if(ls.length) h += `<div><span class="ls">${ls.join('、')}</span><span class="chip L">リスナー</span></div>`;
   return h;
 }
 
 /* ---------- チュートリアル ---------- */
 let tutStep = 0;
 const TUT = [
-  ()=>`<p class="sub">1 / 4　この番組について</p>
-      <h2 style="margin:8px 0 12px">お悩みに、逆のアドバイスをする番組です</h2>
-      <p>お便りには2つの選択肢があります。回答者Aと回答者Bは、<b>くじ引きのように割り当てられた立場</b>でアドバイスします。</p>
-      <p class="sub" style="margin-top:10px">自分の本音と違っても大丈夫。演じる番組です。</p>`,
-  ()=>`<p class="sub">2 / 4　4つの役</p>
-      <div class="role"><span class="tag A">回答者A</span><p>1つ目の選択肢をすすめる（30秒）</p></div>
-      <div class="role"><span class="tag B">回答者B</span><p>Aの意見を<b>言い換えてから</b>、2つ目の選択肢をすすめる（30秒）</p></div>
-      <div class="role"><span class="tag P">パーソナリティ</span><p>お便りを読む。2人の意見をまとめて、良かった点と「もっと聞きたい点」を伝える（40秒）</p></div>
-      <div class="role"><span class="tag L">リスナー</span><p>最後に「ここ良かった！」を一言ずつ（20秒）</p></div>
-      <p class="sub" style="margin-top:6px">役はアプリが毎回自動で交代します。</p>`,
-  ()=>`<p class="sub">3 / 4　ルールは3つだけ</p>
-      <div class="rule"><span class="num">1</span><p><b>勝ち負けなし</b><br><span class="sub">どっちが正しいかは決めません</span></p></div>
-      <div class="rule"><span class="num">2</span><p><b>言い換えてから話す</b><br><span class="sub">「〇〇ということですね」と受け止めてから</span></p></div>
-      <div class="rule"><span class="num">3</span><p><b>困ったらヘルプ</b><br><span class="sub">ヘルプボタンでヒントが出ます。まわりも助けてOK</span></p></div>`,
-  ()=>`<p class="sub">4 / 4　画面の使い方</p>
-      <h2 style="margin:8px 0 12px">画面より、人を見て話そう</h2>
-      <p>画面には<b>「いま話す人」と「話し方のお手本」</b>だけが出ます。時間がきたら自動で次の人に進みます。</p>
-      <p style="margin-top:10px">早く話し終わったら<b>「次の人へ」</b>を押せば進みます。</p>
-      <p class="sub" style="margin-top:10px">スマホは机の真ん中に置いて、話している人の顔を見ましょう。</p>`
+  ()=>`<h2>お悩みに、逆のアドバイスをする番組です</h2>
+      <p>お便りには2つの選択肢があります。回答者Aと回答者Bは、アプリが決めた立場でアドバイスします。</p>
+      <p class="dim" style="margin-top:12px">自分の本音と違っても大丈夫。番組なので、演じて楽しんでください。</p>`,
+  ()=>`<h2>役は4つ。毎回アプリが交代させます</h2>
+      <div class="cast">
+        <span class="chip A">回答者A</span><p>1つ目の選択肢をすすめる。30秒。</p>
+        <span class="chip B">回答者B</span><p>Aの意見を言い換えてから、2つ目の選択肢をすすめる。30秒。</p>
+        <span class="chip P">パーソナリティ</span><p>お便りを読む。2人の意見をまとめて、良かった点ともっと聞きたい点を伝える。40秒。</p>
+        <span class="chip L">リスナー</span><p>最後に「ここ良かった」を一言ずつ。拍手ボタンもどうぞ。15秒。</p>
+      </div>`,
+  ()=>`<h2>ルールは3つだけ</h2>
+      <ol class="rules">
+        <li><b>勝ち負けはなし</b><span class="dim">どっちが正しいかは決めません</span></li>
+        <li><b>言い換えてから話す</b><span class="dim">「〇〇ということですね」と受け止めてから</span></li>
+        <li><b>困ったらヒント</b><span class="dim">ヒントを押すと話のタネが出ます。まわりも助けてOK</span></li>
+      </ol>`,
+  ()=>`<h2>みんなで聴取率を上げよう</h2>
+      <p>1通ごとに「受け止めチェック」があります。言い換え、良い点、もっと聞かせて。できた分だけ<b>チームの聴取率</b>が上がります。</p>
+      <p style="margin-top:12px">拍手でも少し上がります。たまに届く<b>金のはがき</b>はボーナスです。</p>
+      <p class="dim" style="margin-top:12px">勝ち負けではなく、チームで目指す目標です。最後に番組のランクが決まります。</p>`,
+  ()=>`<h2>画面より、話す人を見よう</h2>
+      <p>画面には、いま話す人と話し方のお手本（カンペ）だけが出ます。時間がきたら自動で次の人に進みます。</p>
+      <p style="margin-top:12px">早く話し終わったら「次の人へ」を押してください。</p>`
 ];
 function renderTut(){
   document.getElementById('tutBody').innerHTML = TUT[tutStep]();
-  document.getElementById('tutDots').innerHTML = TUT.map((_,i)=>`<span class="${i===tutStep?'on':''}"></span>`).join('');
+  document.getElementById('tutDots').innerHTML = TUT.map((_,i)=>`<span class="${i<=tutStep?'on':''}"></span>`).join('');
   document.getElementById('tutBack').style.visibility = tutStep===0 ? 'hidden' : 'visible';
-  document.getElementById('tutNext').textContent = tutStep===TUT.length-1 ? '準備OK' : '次へ';
+  document.getElementById('tutNext').textContent = tutStep===TUT.length-1 ? '準備できた' : '次へ';
 }
 function tut(d){
   if(d>0 && tutStep===TUT.length-1){
+    pickLetters(); markGold();
     document.getElementById('firstLineup').innerHTML = lineupHTML(0);
     go('s-ready'); return;
   }
@@ -376,12 +625,37 @@ function tut(d){
   renderTut();
 }
 
+/* ---------- 選局ダイヤル ---------- */
+function markGold(){
+  /* 3通のうち約2割の確率で1通だけ「金のはがき」 */
+  LETTERS = LETTERS.map(L=>Object.assign({},L,{gold:false}));
+  if(Math.random()<0.2){ const k=Math.floor(Math.random()*LETTERS.length); LETTERS[k].gold=true; }
+}
+function buildDial(){
+  document.getElementById('bands').innerHTML = PHASES.map(p=>
+    `<div class="band" data-ph="${p}" style="width:${TIME[p]/ROUND_SEC*100}%">${BAND_LABEL[p]}</div>`).join('');
+}
+function updateDial(ph){
+  let before = 0;
+  for(const p of PHASES){ if(p===ph) break; before += TIME[p]; }
+  const elapsed = before + (TIME[ph] - remain);
+  document.getElementById('needle').style.left = (elapsed/ROUND_SEC*100)+'%';
+  const i = PHASES.indexOf(ph);
+  document.querySelectorAll('.band').forEach((b,k)=>{
+    b.classList.toggle('cur', k===i);
+    b.classList.toggle('done', k<i);
+  });
+}
+
 /* ---------- タイムライン ---------- */
 function buildTimeline(){
+  if(!LETTERS.length) pickLetters();
   timeline = [];
+  score = { checks:LETTERS.map(()=>[false,false,false]), claps:LETTERS.map(()=>0), gold:LETTERS.map(L=>!!L.gold) };
   LETTERS.forEach((L,r)=>{
-    if(r>0) timeline.push({type:'change', r, sec:TIME.change});
-    ['read','A','B','P','L'].forEach(ph=> timeline.push({type:'phase', ph, r, sec:TIME[ph]}));
+    timeline.push({type:'change', r, sec:TIME.draw});
+    PHASES.forEach(ph=> timeline.push({type:'phase', ph, r, sec:TIME[ph]}));
+    timeline.push({type:'check', r, sec:TIME.check});
   });
   timeline.push({type:'ending', sec:TIME.ending});
 }
@@ -394,7 +668,9 @@ const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 function startShow(){
   audioInit(); jingle(); keepAwake();
-  buildTimeline(); idx = 0; enter();
+  buildDial(); buildTimeline(); idx = 0; enter();
+  const lamp = document.getElementById('lampLive');
+  lamp.classList.remove('flick'); void lamp.offsetWidth; lamp.classList.add('flick');
   clearInterval(ticker);
   ticker = setInterval(tick, 1000);
 }
@@ -403,15 +679,13 @@ function enter(){
   remain = t.sec; hintOn = false; paused = false;
   document.getElementById('pauseBtn').textContent = '一時停止';
   if(t.type==='phase'){ renderPhase(t); go('s-live'); chime(); }
-  else if(t.type==='change'){ renderChange(t); go('s-change'); swoosh(); }
-  else if(t.type==='ending'){ go('s-end'); jingle(); }
+  else if(t.type==='change'){ renderChange(t); go('s-change'); }
+  else if(t.type==='check'){ renderCheck(t); go('s-check'); swoosh(); }
+  else { renderEnding(); go('s-end'); jingle(); }
+  updateRating();
   draw();
 }
-function next(){
-  idx++;
-  if(idx>=timeline.length){ finish(); return; }
-  enter();
-}
+function next(){ clearInterval(drawTimer); clearTimeout(drawReveal); idx++; if(idx>=timeline.length){ finish(); return; } enter(); }
 function tick(){
   if(paused) return;
   remain--;
@@ -429,65 +703,162 @@ function renderPhase(t){
   const L = LETTERS[t.r], ro = rolesFor(t.r), nm = team.names;
   document.getElementById('roundLbl').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   const role = PHASE_ROLE[t.ph];
+  const chip = {A:'<span class="chip A">回答者A</span>',B:'<span class="chip B">回答者B</span>',P:'<span class="chip P">パーソナリティ</span>',L:'<span class="chip L">リスナー</span>'};
   let who, what;
-  if(role==='L'){
-    who = 'リスナーのみんな';
-    what = 'パーソナリティ以外も一言どうぞ';
-  }else{
+  if(role==='L'){ who='リスナーのみんな'; what=chip.L+'パーソナリティ以外が一言ずつ'; }
+  else{
     who = nm[ro[role]];
-    what = t.ph==='read' ? 'パーソナリティ：お便りを読もう'
-         : t.ph==='A' ? `回答者A：「${L.a}」をすすめよう`
-         : t.ph==='B' ? `回答者B：「${L.b}」をすすめよう`
-         : 'パーソナリティ：2人の意見を受け止めよう';
+    what = t.ph==='read' ? chip.P+'お便りを読み上げる'
+         : t.ph==='A' ? chip.A+`「${L.a}」をすすめる`
+         : t.ph==='B' ? chip.B+`「${L.b}」をすすめる`
+         : chip.P+'2人の意見を受け止める';
   }
   document.getElementById('who').textContent = who;
-  document.getElementById('what').textContent = what;
-  document.getElementById('script').innerHTML = SCRIPT[t.ph];
+  document.getElementById('what').innerHTML = what;
+  const kp = document.getElementById('script');
+  kp.innerHTML = SCRIPT[t.ph];
+  kp.style.display = t.ph==='read' ? 'none' : '';
 
-  document.getElementById('s-live').classList.toggle('reading', t.ph==='read');
   const slot = document.getElementById('letterSlot');
   if(t.ph==='read'){
-    slot.innerHTML = `<div class="card letter"><div class="from">${L.from}</div><p>${L.text}</p>
-      <div class="choices"><div class="choice"><small>Aがすすめる</small>${L.a}</div><div class="choice"><small>Bがすすめる</small>${L.b}</div></div></div>`;
+    slot.innerHTML = `<div class="postcard">
+      <div class="stamp">郵便はがき</div>
+      <div class="zip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="from">${L.from}</div>
+      <div class="body">${L.text}</div>
+      <div class="greet">読み始めは「リスナーの〇〇さん、お便りありがとう！」</div>
+      <div class="pick"><div class="pa"><small>回答者Aがすすめる</small>${L.a}</div><div class="pb"><small>回答者Bがすすめる</small>${L.b}</div></div>
+    </div>`;
   }else{
-    slot.innerHTML = `<div class="mini">お悩み：「${L.a}」か「${L.b}」か</div>`;
+    slot.innerHTML = `<div class="topic">今日のお悩み　<b>${L.a}</b> か <b>${L.b}</b> か</div>`;
   }
 
+  const cb = document.getElementById('clapBtn');
+  cb.classList.toggle('show', t.ph==='P' || t.ph==='L');
+  document.getElementById('clapN').textContent = score.claps[t.r] || '';
   const helpBtn = document.getElementById('helpBtn'), hint = document.getElementById('hint');
   hint.classList.remove('show');
   if(t.ph==='A' || t.ph==='B'){
     helpBtn.style.display='';
-    hint.innerHTML = 'ヒント：' + (t.ph==='A' ? L.hintA : L.hintB);
+    hint.textContent = '話のタネ：' + (t.ph==='A' ? L.hintA : L.hintB);
   }else if(t.ph==='P'){
     helpBtn.style.display='';
-    hint.innerHTML = 'ヒント：むずかしければ①だけでもOK。「〇〇ということですね」と2人の意見をくり返すだけでも、立派な受け止めです。';
+    hint.textContent = '難しければ①だけでも大丈夫。2人の意見をくり返すだけでも、立派な受け止めです。';
   }else{
     helpBtn.style.display='none';
   }
 }
-function toggleHint(){
-  hintOn = !hintOn;
-  document.getElementById('hint').classList.toggle('show', hintOn);
-}
+function toggleHint(){ hintOn = !hintOn; document.getElementById('hint').classList.toggle('show', hintOn); }
+let drawTimer = null, drawReveal = null;
 function renderChange(t){
-  document.getElementById('chgTitle').textContent = (t.r+1)+'通目';
+  const L = LETTERS[t.r];
+  document.getElementById('chgTitle').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   document.getElementById('chgLineup').innerHTML = lineupHTML(t.r);
+  const card = document.getElementById('drawCard'), tag = document.getElementById('goldTag');
+  const from = document.getElementById('drawFrom'), body = document.getElementById('drawBody');
+  card.classList.add('spin'); card.classList.remove('gold'); tag.classList.remove('show');
+  document.getElementById('drawHead').textContent = 'お便りを抽選中…';
+  const all = LETTER_POOL.flat();
+  let k = 0; clearInterval(drawTimer);
+  drawTimer = setInterval(()=>{
+    const x = all[(k++ * 7 + t.r) % all.length];
+    from.textContent = x.from; body.textContent = x.text;
+    tone(500 + (k%5)*80, 0, .05, 'square', .04);
+  }, 90);
+  clearTimeout(drawReveal);
+  drawReveal = setTimeout(()=>{
+    clearInterval(drawTimer);
+    from.textContent = L.from; body.textContent = L.text;
+    card.classList.remove('spin');
+    document.getElementById('drawHead').textContent = 'このお便りに決定！';
+    if(L.gold){ card.classList.add('gold'); tag.classList.add('show'); fanfare(); } else { chime(); }
+    updateRating();
+  }, 1800);
+}
+
+/* ---------- 受け止めチェック ---------- */
+function renderCheck(t){
+  document.getElementById('chkTitle').textContent = (t.r+1)+'通目 / '+LETTERS.length;
+  const box = document.getElementById('checks');
+  box.innerHTML = CHECKS.map((c,i)=>`<button class="${score.checks[t.r][i]?'on':''}" onclick="toggleCheck(${t.r},${i},this)" aria-pressed="${score.checks[t.r][i]}">
+      <span class="box">✓</span><span>${c.t}<small>${c.s}</small></span><span class="plus">+10%</span></button>`).join('');
+}
+function toggleCheck(r,i,el){
+  score.checks[r][i] = !score.checks[r][i];
+  el.classList.toggle('on', score.checks[r][i]);
+  el.setAttribute('aria-pressed', score.checks[r][i]);
+  if(score.checks[r][i]) tone(988,0,.12,'triangle',.12);
+  updateRating();
+}
+
+/* ---------- 拍手 ---------- */
+function clap(ev){
+  const t = timeline[idx]; if(!t || t.type!=='phase') return;
+  score.claps[t.r]++;
+  document.getElementById('clapN').textContent = score.claps[t.r];
+  applause();
+  const btn = document.getElementById('clapBtn');
+  const p = document.createElement('span');
+  p.className='pop'; p.textContent='👏';
+  p.style.left = (20 + Math.random()*60)+'%'; p.style.top='0';
+  p.style.setProperty('--dx', (Math.random()*60-30)+'px');
+  btn.appendChild(p); setTimeout(()=>p.remove(), 850);
+  updateRating();
+}
+
+/* ---------- 聴取率 ---------- */
+function calcScore(){
+  /* チェック1つ＝10%（3通×3つで最大90%）、拍手は番組全体で最大10%、金のはがき＋10%。上限100% */
+  let s = 0, claps = 0;
+  LETTERS.forEach((_,r)=>{
+    s += score.checks[r].filter(Boolean).length * 10;
+    claps += score.claps[r];
+    if(score.gold[r]) s += 10;
+  });
+  s += Math.min(claps, 20) * 0.5;
+  return Math.min(100, Math.round(s));
+}
+function updateRating(){
+  if(!LETTERS.length || !score.checks.length) return;
+  const v = calcScore();
+  ['rateFill','rateFill2'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.width=v+'%'; });
+  ['rateVal','rateVal2'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=v+'%'; });
+}
+function rankOf(v){ let r = RANKS[0]; RANKS.forEach(x=>{ if(v>=x.min) r=x; }); return r; }
+function renderEnding(){
+  const v = calcScore(), rk = rankOf(v);
+  const pct = document.getElementById('rankPct');
+  document.getElementById('rankTitle').textContent = '集計中…';
+  document.getElementById('rankNote').textContent = '';
+  document.getElementById('ladder').innerHTML = RANKS.map(x=>`<span>${x.name}</span>`).join('');
+  let n = 0; const step = Math.max(1, Math.round(v/25));
+  const iv = setInterval(()=>{
+    n = Math.min(v, n+step); pct.textContent = n;
+    if(n>=v){
+      clearInterval(iv);
+      document.getElementById('rankTitle').textContent = rk.name+' 達成！';
+      document.getElementById('rankNote').textContent = rk.note;
+      document.querySelectorAll('#ladder span').forEach((s,i)=> s.classList.toggle('on', RANKS[i].min<=v));
+      fanfare();
+    }
+  }, 50);
 }
 function draw(){
   const t = timeline[idx]; if(!t) return;
-  const frac = remain / t.sec, C = 465;
   if(t.type==='phase'){
-    document.getElementById('sec').textContent = remain;
-    const ring = document.getElementById('ring');
-    ring.style.strokeDashoffset = C*(1-frac);
-    ring.style.stroke = remain<=5 ? '#e8483c' : '#3a5a9b';
+    const sec = document.getElementById('sec');
+    sec.textContent = remain;
+    sec.classList.toggle('hurry', remain<=5);
+    updateDial(t.ph);
     document.getElementById('totalLbl').textContent = '番組のこり '+fmt(totalLeft());
   }else if(t.type==='change'){
-    document.getElementById('chgSec').textContent = remain+'秒後にスタート';
-  }else if(t.type==='ending'){
+    document.getElementById('chgSec').textContent = 'まもなく放送';
+  }else if(t.type==='check'){
+    document.getElementById('chkSec').textContent = 'のこり '+remain+'秒';
+  }else{
     document.getElementById('sec2').textContent = remain;
-    document.getElementById('ring2').style.strokeDashoffset = C*(1-frac);
-    document.getElementById('endTotal').textContent = '番組のこり '+fmt(totalLeft());
+    document.getElementById('bar2').style.width = (remain/t.sec*100)+'%';
+    document.getElementById('endTotal').innerHTML = '番組のこり<br><b>'+fmt(totalLeft())+'</b>';
   }
 }
 function finish(){
@@ -517,9 +888,22 @@ function tone(freq, start, dur, type='sine', vol=.18){
 function jingle(){ [523,659,784,1047].forEach((f,i)=>tone(f, i*.13, .35, 'triangle')); tone(1319,.55,.6,'triangle',.14); }
 function chime(){ tone(880,0,.25); tone(1175,.12,.35); }
 function beep(){ tone(660,0,.12,'square',.08); }
+function fanfare(){ [[784,0],[988,.1],[1175,.2],[1568,.32]].forEach(([f,t])=>tone(f,t,.4,'triangle',.16)); }
+function applause(){
+  if(!ac) return;
+  try{
+    for(let k=0;k<6;k++){
+      const len = .06, buf = ac.createBuffer(1, ac.sampleRate*len, ac.sampleRate), d = buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 3);
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; f.type='bandpass'; f.frequency.value = 1200+Math.random()*1500; f.Q.value=.8; g.gain.value=.5;
+      src.connect(f).connect(g).connect(ac.destination);
+      src.start(ac.currentTime + k*.045 + Math.random()*.02);
+    }
+  }catch(e){}
+}
 function swoosh(){ [392,494,587].forEach((f,i)=>tone(f,i*.08,.25,'triangle',.12)); }
 
-/* ---------- 画面が暗くならないように ---------- */
 async function keepAwake(){ try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen'); }catch(e){} }
 
 renderTeam();
