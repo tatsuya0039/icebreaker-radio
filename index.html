@@ -378,7 +378,7 @@
       <div class="meta"><b id="chkTitle">1通目</b><br><span id="chkSec"></span></div>
     </div>
     <h2>受け止めチェック</h2>
-    <p class="dim">今の放送でできたことを、みんなで押そう。できた分だけ聴取率が上がります。</p>
+    <p class="dim">今の放送で、チームとしてできたことを押そう。だれが言ったかは関係ありません。</p>
     <div class="checks" id="checks"></div>
     <div class="rating"><span class="lbl">聴取率</span><div class="track"><div class="fill" id="rateFill2"></div></div><span class="val" id="rateVal2">0%</span></div>
     <div style="flex:1"></div>
@@ -428,7 +428,7 @@
 /* ===================== 設定（ここを書き換えればOK） ===================== */
 const SHOW_NAME = "ウケトメ・ラジオ（仮）";
 const SURVEY_URL = "";            // アンケートのURL（空欄なら非表示）
-const TIME = { draw:4, read:12, A:30, B:30, P:40, L:15, check:10, ending:30 };
+const TIME = { draw:4, read:12, A:30, B:30, P:35, L:12, check:10, ending:30 };
 
 const LETTER_POOL = [
   /* ---- 1通目：普通の悩み ---- */
@@ -539,9 +539,9 @@ const PHASES = ['read','A','B','P','L'];
 const PHASE_ROLE = { read:'P', A:'A', B:'B', P:'P', L:'L' };
 const BAND_LABEL = { read:'お便り', A:'A派', B:'B派', P:'まとめ', L:'聞き手' };
 const CHECKS = [
-  {t:'B派の人が、A派の意見を言い換えた', s:'「〇〇ってことですね」があった'},
-  {t:'パーソナリティが、良い点を伝えた', s:'「〇〇がいいなと思いました」があった'},
-  {t:'「もっと聞かせて」が出た', s:'わからない・気になるを言えた'}
+  {t:'言い換えが出た', s:'「〇〇ってことですね」がチームで1回でも出たらOK'},
+  {t:'「いいな」が出た', s:'いいなと思った点を、だれかが言えたらOK'},
+  {t:'「もっと聞かせて」が出た', s:'わからない・気になるを、だれかが言えたらOK'}
 ];
 const RANKS = [
   {min:0,  name:'ミニFM', note:'まずは身内で盛り上がる、手づくりの番組'},
@@ -620,6 +620,7 @@ const TUT = [
       <div class="todo" style="margin-bottom:16px"><div class="me"><span class="nm">1さん</span>「安い部屋」派として、理由を1つ言おう</div><div class="others">ほかの人：うなずきながら聞こう</div></div>
       <p>いま誰が何をするかは、このオレンジの枠に出ます。時間がきたら自動で次の人へ進みます。</p>
       <p style="margin-top:12px">勝ち負けはなし。言い換えや「いいね」ができた分だけ、<b>チームの聴取率</b>が上がります。</p>
+      <p style="margin-top:12px"><b>話せないときはパスしてOK。</b>まわりが助け舟を出すのも大歓迎です。</p>
       <p class="dim" style="margin-top:12px">スマホは机の真ん中に。画面より、話す人の顔を見よう。</p>`
 ];
 function renderTut(){
@@ -720,8 +721,8 @@ function renderPhase(t){
   const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ</span>',L:'<span class="chip L">聞き手</span>'};
   const TODO = {
     read:[n.P, 'お便りを声に出して読もう', 'ほかの人：お悩みを聞こう。A派は'+n.A+'さん、B派は'+n.B+'さん'],
-    A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずきながら聞こう'],
-    B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, 'ほかの人：うなずきながら聞こう'],
+    A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずきながら聞こう。困っていたら助け舟もOK'],
+    B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, 'ほかの人：うなずきながら聞こう。困っていたら助け舟もOK'],
     P:[n.P, '2人の意見をまとめて、いいなと思った点を言おう', 'ほかの人：いいなと思ったら拍手ボタン'],
     L:['聞き手', `${n.A}さんと${n.B}さんに「ここ良かった」を一言ずつ`, '言い終わったら「次の人へ」']
   };
@@ -754,7 +755,7 @@ function renderPhase(t){
   hint.classList.remove('show');
   if(t.ph==='A' || t.ph==='B'){
     helpBtn.style.display='';
-    hint.textContent = '話のタネ：' + (t.ph==='A' ? L.hintA : L.hintB) + '（どれか1つでOK）';
+    hint.textContent = '話のタネ：' + (t.ph==='A' ? L.hintA : L.hintB) + '（どれか1つでOK。思いつかなければパスして「次の人へ」でも大丈夫）';
   }else if(t.ph==='P'){
     helpBtn.style.display='';
     hint.textContent = '難しければ「〇〇ってことですね」と2人の意見をくり返すだけでOK。それも立派な受け止めです。';
