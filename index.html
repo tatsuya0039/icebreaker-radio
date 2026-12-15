@@ -36,7 +36,9 @@
       var(--bakelite);
     -webkit-font-smoothing:antialiased;letter-spacing:.03em;line-height:1.75;
   }
-  .app{max-width:480px;margin:0 auto;min-height:100vh;padding:18px 18px 26px;display:flex;flex-direction:column}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:18px 18px 0;display:flex;flex-direction:column}
+  .dock{position:sticky;bottom:0;z-index:5;margin:auto -18px 0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(43,34,29,0),var(--bakelite) 22%);display:flex;flex-direction:column;gap:10px}
+  .dock .row{width:100%}
   .screen{display:none;flex:1;flex-direction:column;gap:18px}
   .screen.active{display:flex}
 
@@ -108,7 +110,7 @@
   .field-label{font-size:15px;color:var(--ivory-dim)}
 
   /* チュートリアル（番組の台本ページ） */
-  .script-page{flex:1;background:var(--bakelite-2);border-radius:14px;padding:22px 20px;border:1px solid #4a3b32}
+  .script-page{background:var(--bakelite-2);border-radius:14px;padding:22px 20px;border:1px solid #4a3b32}
   .pager{display:flex;gap:6px}
   .pager span{flex:1;height:4px;border-radius:2px;background:#4a3b32}
   .pager span.on{background:var(--amber)}
@@ -130,10 +132,10 @@
   .meta{text-align:right;font-size:14px;color:var(--ivory-dim);line-height:1.5}
   .meta b{color:var(--ivory);font-size:16px}
   .now{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:2px}
-  .now .who{font-size:40px;font-weight:900;line-height:1.15;word-break:break-all}
+  .now .who{font-size:34px;font-weight:900;line-height:1.15;word-break:break-all}
   .now .role{margin-top:8px;font-size:16px;color:var(--ivory-dim);line-height:1.5}
   .now .role .chip{margin-right:6px;vertical-align:1px}
-  .now .sec{font-size:56px;font-weight:900;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(240,180,76,.35)}
+  .now .sec{font-size:48px;font-weight:900;line-height:1;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(240,180,76,.35)}
   .now .sec.hurry{color:var(--tally);text-shadow:0 0 18px rgba(227,52,43,.45)}
 
   /* いまやること */
@@ -146,8 +148,16 @@
   .ex > div:not(.dim){display:grid;grid-template-columns:3.4em 1fr;gap:4px}
   .ex .who{font-weight:900}
   .ex .A{color:var(--a)}.ex .B{color:var(--b)}.ex .P{color:var(--amber)}.ex .L{color:#cbbca3}
-  .steps3{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-  .steps3 div{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.55}
+  .steps3{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;background:var(--grille)}
+  .bub b{display:block;font-size:12px;margin-bottom:1px}
+  .bub.A{align-self:flex-start;border-bottom-left-radius:4px}.bub.A b{color:var(--a)}
+  .bub.B{align-self:flex-end;border-bottom-right-radius:4px}.bub.B b{color:var(--b)}
+  .bub.P{align-self:flex-start;border-bottom-left-radius:4px;background:#45362a}.bub.P b{color:var(--amber)}
+  .rules2{display:flex;flex-direction:column;gap:10px}
+  .rules2 div{font-size:17px;font-weight:700;padding:11px 14px;border-radius:10px;background:var(--grille)}
+  .steps3 div{display:flex;gap:12px;align-items:center;font-size:19px;line-height:1.45}
   .steps3 .n{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#3a2610;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
 
   /* 選局ダイヤル */
@@ -190,7 +200,7 @@
   .hint{display:none;background:var(--bakelite-2);border-left:4px solid var(--amber);border-radius:6px;padding:12px 14px;font-size:15px}
   .hint.show{display:block}
   .look{text-align:center;font-size:14px;color:#8a7866}
-  .ctrl{display:flex;gap:8px;margin-top:auto}
+  .ctrl{display:flex;gap:8px}
   .ctrl button{flex:1}
   .ctrl button.go{flex:1.4}
   .ctrl button{padding:14px 6px;border-radius:10px;font-size:15px;font-weight:700;background:var(--bakelite-2);color:var(--ivory);border:1.5px solid #4a3b32}
@@ -216,6 +226,11 @@
   .rating .val{font-size:15px;font-weight:900;color:var(--amber);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 
   /* 拍手 */
+  .claps{display:none;gap:8px}
+  .claps.show{display:flex}
+  .claps .clap{flex:1;display:block;padding:12px 8px;font-size:16px;line-height:1.35}
+  .clap.done{background:var(--bakelite-2);color:var(--ivory-dim);box-shadow:none;border:1.5px solid #4a3b32}
+  .clap small{display:block;font-size:12px;font-weight:700;opacity:.8}
   .clap{display:none;width:100%;padding:14px;border-radius:12px;font-size:19px;font-weight:900;
     background:#f3d9a0;color:#3a2610;border:none;box-shadow:0 3px 0 #b98d3d;position:relative;overflow:visible}
   .clap.show{display:block}
@@ -279,8 +294,7 @@
       <div class="from">番組スタッフより</div>
       <div class="body">スマホはチームで1台だけ。机の真ん中に置いて、話す人の顔を見ながら参加してください。</div>
     </div>
-    <div style="flex:1"></div>
-    <button class="btn" onclick="go('s-team')">チームを登録する</button>
+    <div class="dock"><button class="btn" onclick="go('s-team')">チームを登録する</button></div>
   </section>
 
   <!-- チーム登録 -->
@@ -289,18 +303,17 @@
     <div class="count" id="seg"></div>
     <div class="field-label">番組で呼ぶ名前（空欄なら「1さん」などになります）</div>
     <div class="names" id="names"></div>
-    <div style="flex:1"></div>
-    <button class="btn" onclick="saveTeam()">番組の説明を見る</button>
+    <div class="dock"><button class="btn" onclick="saveTeam()">番組の説明を見る</button></div>
   </section>
 
   <!-- チュートリアル -->
   <section class="screen" id="s-tut">
     <div class="pager" id="tutDots"></div>
     <div class="script-page" id="tutBody"></div>
-    <div class="row">
+    <div class="dock"><div class="row">
       <button class="btn quiet" id="tutBack" onclick="tut(-1)">もどる</button>
       <button class="btn" id="tutNext" onclick="tut(1)">次へ</button>
-    </div>
+    </div></div>
   </section>
 
   <!-- スタンバイ -->
@@ -310,8 +323,7 @@
     <p>進行役の「せーの」に合わせて、全チーム同時に放送を始めます。</p>
     <div class="field-label">最初のお便りの担当</div>
     <div class="lineup" id="firstLineup"></div>
-    <div style="flex:1"></div>
-    <button class="btn red" onclick="startShow()">放送を始める</button>
+    <div class="dock"><button class="btn red" onclick="startShow()">放送を始める</button></div>
   </section>
 
   <!-- 放送中 -->
@@ -343,11 +355,13 @@
     <div id="letterSlot"></div>
     <div class="kanpe" id="script"></div>
     <div class="hint" id="hint"></div>
-    <button class="clap" id="clapBtn" onclick="clap(event)">👏 拍手で受け止める<span class="n" id="clapN"></span></button>
-    <div class="ctrl">
-      <button id="helpBtn" onclick="toggleHint()">ヒント</button>
-      <button id="pauseBtn" onclick="togglePause()">一時停止</button>
-      <button class="go" onclick="skip()">次の人へ</button>
+    <div class="dock">
+      <div class="claps" id="claps"></div>
+      <div class="ctrl">
+        <button id="helpBtn" onclick="toggleHint()">ヒント</button>
+        <button id="pauseBtn" onclick="togglePause()">一時停止</button>
+        <button class="go" onclick="skip()">次の人へ</button>
+      </div>
     </div>
   </section>
 
@@ -381,8 +395,7 @@
     <p class="dim">今の放送で、チームとしてできたことを押そう。だれが言ったかは関係ありません。</p>
     <div class="checks" id="checks"></div>
     <div class="rating"><span class="lbl">聴取率</span><div class="track"><div class="fill" id="rateFill2"></div></div><span class="val" id="rateVal2">0%</span></div>
-    <div style="flex:1"></div>
-    <button class="btn" onclick="skip()">チェックできた</button>
+    <div class="dock"><button class="btn" onclick="skip()">チェックできた</button></div>
   </section>
 
   <!-- エンディング -->
@@ -405,8 +418,7 @@
     </div>
     <div class="count-big" id="sec2" style="font-size:52px">30</div>
     <div class="thin"><i id="bar2" style="width:100%"></i></div>
-    <div style="flex:1"></div>
-    <button class="btn quiet" onclick="finish()">選び終わった</button>
+    <div class="dock"><button class="btn quiet" onclick="finish()">選び終わった</button></div>
   </section>
 
   <!-- 放送終了 -->
@@ -418,8 +430,7 @@
       <p class="dim" style="margin-bottom:10px">最後に1分だけアンケートにご協力ください。</p>
       <a id="surveyLink" class="btn red" target="_blank" rel="noopener">アンケートに答える</a>
     </div>
-    <div style="flex:1"></div>
-    <button class="btn quiet" onclick="location.reload()">最初の画面にもどる</button>
+    <div class="dock"><button class="btn quiet" onclick="location.reload()">最初の画面にもどる</button></div>
   </section>
 
 </div>
@@ -538,11 +549,29 @@ let timeline = [], idx = 0, remain = 0, paused = false, ticker = null, hintOn = 
 const PHASES = ['read','A','B','P','L'];
 const PHASE_ROLE = { read:'P', A:'A', B:'B', P:'P', L:'L' };
 const BAND_LABEL = { read:'お便り', A:'A派', B:'B派', P:'まとめ', L:'聞き手' };
-const CHECKS = [
-  {t:'言い換えが出た', s:'「〇〇ってことですね」がチームで1回でも出たらOK'},
+/* 受け止めチェック：1つ目は毎回固定、残り2つは下の候補からランダム（前の回と同じものはなるべく避ける） */
+const CHECK_FIXED = {t:'言い換えが出た', s:'「〇〇ってことね」がチームで1回でも出たらOK'};
+const CHECK_POOL = [
   {t:'「いいな」が出た', s:'いいなと思った点を、だれかが言えたらOK'},
-  {t:'「もっと聞かせて」が出た', s:'わからない・気になるを、だれかが言えたらOK'}
+  {t:'「もっと聞かせて」が出た', s:'わからない・気になるを、だれかが言えたらOK'},
+  {t:'「なるほど」が出た', s:'違う意見に、だれかがなるほどと言えたらOK'},
+  {t:'助け舟が出た', s:'困っている人を、だれかが助けられたらOK'},
+  {t:'うなずき・相づちがあった', s:'話している人に、聞いてるよのサインが出せたらOK'},
+  {t:'名前を呼んで返した', s:'「〇〇さんの〜」と名前を入れて返せたらOK'},
+  {t:'反対の派の良さを言えた', s:'自分と違う派の良いところを、だれかが言えたらOK'},
+  {t:'全員がひと言は話した', s:'パスした人も含めて、全員の声が出たらOK'}
 ];
+function pickChecks(rounds){
+  const out = []; let prev = [];
+  for(let r=0;r<rounds;r++){
+    let cand = CHECK_POOL.filter(c=>!prev.includes(c));
+    if(cand.length<2) cand = CHECK_POOL.slice();
+    const a = cand.splice(Math.floor(Math.random()*cand.length),1)[0];
+    const b = cand.splice(Math.floor(Math.random()*cand.length),1)[0];
+    out.push([CHECK_FIXED, a, b]); prev = [a, b];
+  }
+  return out;
+}
 const RANKS = [
   {min:0,  name:'ミニFM', note:'まずは身内で盛り上がる、手づくりの番組'},
   {min:40, name:'地方局', note:'地元で愛される、安心して聴ける番組'},
@@ -603,25 +632,25 @@ function lineupHTML(r){
 /* ---------- チュートリアル ---------- */
 let tutStep = 0;
 const TUT = [
-  ()=>`<h2>遊び方は3ステップ</h2>
+  ()=>`<h2>遊び方</h2>
       <div class="steps3">
-        <div><span class="n">1</span><span>2択のお悩みが届く。<b>A派とB派</b>はアプリが決める（本音と違ってOK）</span></div>
-        <div><span class="n">2</span><span>A派→B派の順に、<b>理由を1つ</b>言う。B派は最初に「Aさんは〇〇ってことね」と言い換える</span></div>
-        <div><span class="n">3</span><span><b>パーソナリティ</b>が2人をまとめて「いいなと思った点」を返す。最後に聞き手が一言</span></div>
+        <div><span class="n">1</span><span><b>A派・B派</b>をアプリが決める</span></div>
+        <div><span class="n">2</span><span>理由を<b>1つ</b>言う</span></div>
+        <div><span class="n">3</span><span>司会が<b>まとめて「いいね」</b></span></div>
       </div>
-      <div class="ex">
-        <div class="dim" style="font-size:13px;margin-bottom:4px">たとえば「安い遠い部屋 か 高い駅近か」なら</div>
-        <div><span class="who A">A派</span>安い方！浮いたお金で遊べるし</div>
-        <div><span class="who B">B派</span>お金が浮くのはいいよね。でも私は駅近。朝ゆっくり寝れる</div>
-        <div><span class="who P">司会</span>お金か時間か、ってことだね。「朝寝れる」は確かに大事！</div>
-        <div><span class="who L">聞き手</span>運動になるって発想よかった！</div>
+      <div class="chat">
+        <div class="bub A"><b>A派</b>安い部屋！遊べるし</div>
+        <div class="bub B"><b>B派</b>遊べるのいいね。でも駅近！朝寝れる</div>
+        <div class="bub P"><b>司会</b>お金か時間かだね。どっちもいい！</div>
       </div>`,
-  ()=>`<h2>画面のオレンジの枠だけ見ればOK</h2>
-      <div class="todo" style="margin-bottom:16px"><div class="me"><span class="nm">1さん</span>「安い部屋」派として、理由を1つ言おう</div><div class="others">ほかの人：うなずきながら聞こう</div></div>
-      <p>いま誰が何をするかは、このオレンジの枠に出ます。時間がきたら自動で次の人へ進みます。</p>
-      <p style="margin-top:12px">勝ち負けはなし。言い換えや「いいね」ができた分だけ、<b>チームの聴取率</b>が上がります。</p>
-      <p style="margin-top:12px"><b>話せないときはパスしてOK。</b>まわりが助け舟を出すのも大歓迎です。</p>
-      <p class="dim" style="margin-top:12px">スマホは机の真ん中に。画面より、話す人の顔を見よう。</p>`
+  ()=>`<h2>オレンジの枠を見るだけ</h2>
+      <div class="todo" style="margin-bottom:18px"><div class="me"><span class="nm">1さん</span>「安い部屋」派の理由を言おう</div><div class="others">ほかの人：うなずいて聞こう</div></div>
+      <div class="rules2">
+        <div>⏱ 時間がきたら自動で次へ</div>
+        <div>🙆 パスも助け舟もOK</div>
+        <div>👏 話した2人に、名前つきで拍手</div>
+        <div>🤝 勝ち負けなし。チームで聴取率UP</div>
+      </div>`
 ];
 function renderTut(){
   document.getElementById('tutBody').innerHTML = TUT[tutStep]();
@@ -665,7 +694,7 @@ function updateDial(ph){
 function buildTimeline(){
   if(!LETTERS.length) pickLetters();
   timeline = [];
-  score = { checks:LETTERS.map(()=>[false,false,false]), claps:LETTERS.map(()=>0), gold:LETTERS.map(L=>!!L.gold) };
+  score = { checks:LETTERS.map(()=>[false,false,false]), claps:LETTERS.map(()=>({A:false,B:false})), gold:LETTERS.map(L=>!!L.gold), items:pickChecks(LETTERS.length) };
   LETTERS.forEach((L,r)=>{
     timeline.push({type:'change', r, sec:TIME.draw});
     PHASES.forEach(ph=> timeline.push({type:'phase', ph, r, sec:TIME[ph]}));
@@ -723,8 +752,8 @@ function renderPhase(t){
     read:[n.P, 'お便りを声に出して読もう', 'ほかの人：お悩みを聞こう。A派は'+n.A+'さん、B派は'+n.B+'さん'],
     A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずきながら聞こう。困っていたら助け舟もOK'],
     B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, 'ほかの人：うなずきながら聞こう。困っていたら助け舟もOK'],
-    P:[n.P, '2人の意見をまとめて、いいなと思った点を言おう', 'ほかの人：いいなと思ったら拍手ボタン'],
-    L:['聞き手', `${n.A}さんと${n.B}さんに「ここ良かった」を一言ずつ`, '言い終わったら「次の人へ」']
+    P:[n.P, '2人の意見をまとめて、いいなと思った点を言おう', 'ほかの人：下のボタンで、2人それぞれに拍手を送ろう'],
+    L:['聞き手', `${n.A}さんと${n.B}さんに「ここ良かった」を一言ずつ`, 'まだなら、下のボタンで2人に拍手を']
   };
   const td = TODO[t.ph];
   document.getElementById('todoMe').innerHTML = `<span class="nm">${td[0]}${role==='L'?'':'さん'}</span>${td[1]}`;
@@ -745,12 +774,10 @@ function renderPhase(t){
       <div class="pick"><div class="pa"><small>A派（${n.A}さん）</small>${L.a}</div><div class="pb"><small>B派（${n.B}さん）</small>${L.b}</div></div>
     </div>`;
   }else{
-    slot.innerHTML = `<div class="topic">今日のお悩み　<b>${L.a}</b> か <b>${L.b}</b> か</div>`;
+    slot.innerHTML = (t.ph==='A'||t.ph==='B') ? '' : `<div class="topic">今日のお悩み　<b>${L.a}</b> か <b>${L.b}</b> か</div>`;
   }
 
-  const cb = document.getElementById('clapBtn');
-  cb.classList.toggle('show', t.ph==='P' || t.ph==='L');
-  document.getElementById('clapN').textContent = score.claps[t.r] || '';
+  renderClaps(t, n);
   const helpBtn = document.getElementById('helpBtn'), hint = document.getElementById('hint');
   hint.classList.remove('show');
   if(t.ph==='A' || t.ph==='B'){
@@ -795,7 +822,7 @@ function renderChange(t){
 function renderCheck(t){
   document.getElementById('chkTitle').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   const box = document.getElementById('checks');
-  box.innerHTML = CHECKS.map((c,i)=>`<button class="${score.checks[t.r][i]?'on':''}" onclick="toggleCheck(${t.r},${i},this)" aria-pressed="${score.checks[t.r][i]}">
+  box.innerHTML = score.items[t.r].map((c,i)=>`<button class="${score.checks[t.r][i]?'on':''}" onclick="toggleCheck(${t.r},${i},this)" aria-pressed="${score.checks[t.r][i]}">
       <span class="box">✓</span><span>${c.t}<small>${c.s}</small></span><span class="plus">+10%</span></button>`).join('');
 }
 function toggleCheck(r,i,el){
@@ -807,30 +834,41 @@ function toggleCheck(r,i,el){
 }
 
 /* ---------- 拍手 ---------- */
-function clap(ev){
+function renderClaps(t, n){
+  const box = document.getElementById('claps');
+  const on = (t.ph==='P' || t.ph==='L');
+  box.classList.toggle('show', on);
+  if(!on){ box.innerHTML=''; return; }
+  const c = score.claps[t.r];
+  box.innerHTML = ['A','B'].map(side=>{
+    const done = c[side];
+    return `<button class="clap ${done?'done':''}" ${done?'disabled':''} onclick="clap('${side}',this)">
+      <small>${side}派</small>${done ? '拍手済み' : '👏 '+n[side]+'さんに拍手'}</button>`;
+  }).join('');
+}
+function clap(side, btn){
   const t = timeline[idx]; if(!t || t.type!=='phase') return;
-  score.claps[t.r]++;
-  document.getElementById('clapN').textContent = score.claps[t.r];
+  const c = score.claps[t.r]; if(c[side]) return;     /* 1通につき1人1回まで */
+  c[side] = true;
   applause();
-  const btn = document.getElementById('clapBtn');
   const p = document.createElement('span');
   p.className='pop'; p.textContent='👏';
-  p.style.left = (20 + Math.random()*60)+'%'; p.style.top='0';
-  p.style.setProperty('--dx', (Math.random()*60-30)+'px');
-  btn.appendChild(p); setTimeout(()=>p.remove(), 850);
+  p.style.left = (30 + Math.random()*40)+'%'; p.style.top='0';
+  p.style.setProperty('--dx', (Math.random()*40-20)+'px');
+  btn.appendChild(p);
+  setTimeout(()=>{ const ro = rolesFor(t.r), nm = team.names; renderClaps(t, {A:nm[ro.A], B:nm[ro.B]}); }, 700);
   updateRating();
 }
 
 /* ---------- 聴取率 ---------- */
 function calcScore(){
-  /* チェック1つ＝10%（3通×3つで最大90%）、拍手は番組全体で最大10%、金のはがき＋10%。上限100% */
-  let s = 0, claps = 0;
+  /* チェック1つ＝10%（3通×3つで最大90%）、名前つき拍手1回＝2%（1通2回まで・最大12%）、金のはがき＋10%。上限100% */
+  let s = 0;
   LETTERS.forEach((_,r)=>{
     s += score.checks[r].filter(Boolean).length * 10;
-    claps += score.claps[r];
+    s += ((score.claps[r].A?1:0) + (score.claps[r].B?1:0)) * 2;
     if(score.gold[r]) s += 10;
   });
-  s += Math.min(claps, 20) * 0.5;
   return Math.min(100, Math.round(s));
 }
 function updateRating(){
