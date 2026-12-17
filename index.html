@@ -275,6 +275,9 @@
     .lamp.flick{animation:none}
     .dial .needle,.thin i{transition:none}
   }
+.kanpe.aim .step{display:block;margin-top:10px;line-height:1.7}
+.kanpe.aim .step:first-child{margin-top:0}
+.kanpe.aim .nw{display:inline-block;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -416,7 +419,7 @@
       <span class="step"><b>うれしかった一言</b>を言い合おう</span>
       <span class="step" style="margin-top:8px">「〇〇さんに言われた『△△』がうれしかった」と、1人1つずつ。</span>
     </div>
-    <div class="count-big" id="sec2" style="font-size:52px">30</div>
+    <div class="count-big" id="sec2" style="font-size:52px">20</div>
     <div class="thin"><i id="bar2" style="width:100%"></i></div>
     <div class="dock"><button class="btn quiet" onclick="finish()">言い終わった</button></div>
   </section>
@@ -425,7 +428,13 @@
   <section class="screen" id="s-fin">
     <div class="lamp"><i></i>ON AIR</div>
     <h2>本日の放送は終了しました</h2>
-    <p>違う意見を言っても、ちゃんと受け止めてもらえましたか。</p>
+    <div class="kanpe aim">
+      <span class="step"><b>この番組のねらい</b></span>
+      <span class="step"><span class="nw">PBLは、ここから</span><span class="nw">チームの仲間と進みます。</span></span>
+      <span class="step"><span class="nw">大事なのは、仲のよさより</span><span class="nw"><b>違う意見を言える関係</b>。</span></span>
+      <span class="step"><span class="nw">今日受け止めてくれたのは</span><span class="nw">先生ではなく<b>チームの仲間</b>。</span></span>
+      <span class="step"><span class="nw">言い換え・拍手・パスOKは</span><span class="nw">次の話し合いでも使えます。</span></span>
+    </div>
     <div id="surveyCard" style="display:none">
       <p class="dim" style="margin-bottom:10px">最後に1分だけアンケートにご協力ください。</p>
       <a id="surveyLink" class="btn red" target="_blank" rel="noopener">アンケートに答える</a>
@@ -439,7 +448,7 @@
 /* ===================== 設定（ここを書き換えればOK） ===================== */
 const SHOW_NAME = "ウケトメ・ラジオ";
 const SURVEY_URL = "";            // アンケートのURL（空欄なら非表示）
-const TIME = { draw:4, read:12, A:45, B:45, P:35, L:12, check:10, ending:30 };
+const TIME = { draw:4, read:10, A:40, B:40, P:30, L:10, check:8, ending:20 };
 
 const LETTER_POOL = [
   /* ---- 1通目：普通の悩み ---- */
