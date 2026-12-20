@@ -278,6 +278,13 @@
 .kanpe.aim .step{display:block;margin-top:10px;line-height:1.7}
 .kanpe.aim .step:first-child{margin-top:0}
 .kanpe.aim .nw{display:inline-block;white-space:nowrap}
+.finres{margin:4px 0 14px;font-size:16px;font-weight:700;color:var(--paper,#faf5ea)}
+.finres b{color:var(--amber);font-size:22px;margin:0 4px}
+.finres .nw2{white-space:nowrap;font-size:14px;color:#cbbfa8}
+.nextup{margin-top:16px;border-left:6px solid var(--tally,#e3342b);background:rgba(255,255,255,.06);border-radius:10px;padding:12px 14px}
+.nextup .nl{font-size:13px;font-weight:700;color:#e3342b;letter-spacing:.1em}
+.nextup .nt{font-size:20px;font-weight:900;color:var(--amber);margin:2px 0 6px}
+.nextup .ns{font-size:15px;line-height:1.6;color:#e9dfcc}
 </style>
 </head>
 <body>
@@ -428,12 +435,17 @@
   <section class="screen" id="s-fin">
     <div class="lamp"><i></i>ON AIR</div>
     <h2>本日の放送は終了しました</h2>
+    <div class="finres">今日の番組ランク <b id="finRank">—</b> <span id="finPct" class="nw2"></span></div>
     <div class="kanpe aim">
       <span class="step"><b>この番組のねらい</b></span>
       <span class="step"><span class="nw">PBLは、ここから</span><span class="nw">チームの仲間と進みます。</span></span>
-      <span class="step"><span class="nw">大事なのは、仲のよさより</span><span class="nw"><b>違う意見を言える関係</b>。</span></span>
-      <span class="step"><span class="nw">今日受け止めてくれたのは</span><span class="nw">先生ではなく<b>チームの仲間</b>。</span></span>
-      <span class="step"><span class="nw">言い換え・拍手・パスOKは</span><span class="nw">次の話し合いでも使えます。</span></span>
+      <span class="step"><span class="nw">だから最初に</span><span class="nw"><b>違う意見を受け止めてもらう</b></span><span class="nw">体験をしました。</span></span>
+      <span class="step"><span class="nw">受け止めてくれたのは</span><span class="nw">先生ではなく<b>チームの仲間</b>。</span></span>
+    </div>
+    <div class="nextup">
+      <div class="nl">このあと</div>
+      <div class="nt">なぜ「受け止めるラジオ」なのか</div>
+      <div class="ns">前のスクリーンで解説します。<br>スマホを置いて、前を見てください。</div>
     </div>
     <div id="surveyCard" style="display:none">
       <p class="dim" style="margin-bottom:10px">最後に1分だけアンケートにご協力ください。</p>
@@ -655,6 +667,7 @@ const TUT = [
   ()=>`<h2>オレンジの枠を見るだけ</h2>
       <div class="todo" style="margin-bottom:18px"><div class="me"><span class="nm">1さん</span>「安い部屋」派の理由を言おう</div><div class="others">ほかの人：うなずいて聞こう</div></div>
       <div class="rules2">
+        <div>🎙 受け止めるのは先生でなく仲間</div>
         <div>⏱ 時間がきたら自動で次へ</div>
         <div>🙆 パスも助け舟もOK</div>
         <div>👏 話した2人に、名前つきで拍手</div>
@@ -756,7 +769,7 @@ function renderPhase(t){
   document.getElementById('roundLbl').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   const role = PHASE_ROLE[t.ph];
   const n = { A:nm[ro.A], B:nm[ro.B], P:nm[ro.P] };
-  const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ</span>',L:'<span class="chip L">聞き手</span>'};
+  const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ（受け止め役）</span>',L:'<span class="chip L">聞き手</span>'};
   const TODO = {
     read:[n.P, 'お便りを声に出して読もう', 'ほかの人：お悩みを聞こう。A派は'+n.A+'さん、B派は'+n.B+'さん'],
     A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずきながら聞こう。困っていたら助け舟もOK'],
@@ -929,6 +942,7 @@ function finish(){
     document.getElementById('surveyCard').style.display='block';
     document.getElementById('surveyLink').href = SURVEY_URL;
   }
+  try{ const v=calcScore(), rk=rankOf(v); document.getElementById('finRank').textContent=rk.name; document.getElementById('finPct').textContent='聴取率 '+v+'%'; }catch(e){}
   go('s-fin'); jingle();
 }
 
