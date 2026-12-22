@@ -311,7 +311,7 @@
   <section class="screen" id="s-team">
     <h2>チームは何人ですか</h2>
     <div class="count" id="seg"></div>
-    <div class="field-label">番組で呼ぶ名前（空欄なら「1さん」などになります）</div>
+    <div class="field-label">番組で呼ぶ名前（空欄なら「1番さん」などになります）</div>
     <div class="names" id="names"></div>
     <div class="dock"><button class="btn" onclick="saveTeam()">番組の説明を見る</button></div>
   </section>
@@ -557,7 +557,7 @@ const SCRIPT = {
   read:(L,n)=>'',
   A:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「わたしは『${L.a}』派です」</b></span><span class="step">「なぜなら…」</span>`,
   B:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「${n.A}さんは『${L.a}』派なんですね」</b></span><span class="step">「でも私は『${L.b}』派です。なぜなら…」</span>`,
-  P:(L,n)=>`<span class="lbl">言い方の例</span><span class="step">「${n.A}さんは〇〇、${n.B}さんは△△ってことですね」</span><span class="step"><b>「〇〇がいいなと思いました」</b></span><span class="step">「〇〇をもっと聞かせて」</span>`,
+  P:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「〇〇がいいなと思いました」</b></span><span class="step">「${n.A}さんは〇〇、${n.B}さんは△△ってことですね」</span><span class="step">「〇〇をもっと聞かせて」</span>`,
   L:(L,n)=>`<span class="lbl">言い方の例</span><span class="step"><b>「${n.A}さんの〇〇、よかった！」</b></span><span class="step">「${n.B}さんの〇〇、なるほどと思った」</span>`
 };
 /* ===================================================================== */
@@ -626,13 +626,13 @@ function renderTeam(){
   box.innerHTML = '';
   for(let i=0;i<team.n;i++){
     const inp = document.createElement('input');
-    inp.placeholder = (i+1)+'さん'; inp.maxLength = 8; inp.value = old[i] || '';
+    inp.placeholder = (i+1)+'番'; inp.maxLength = 8; inp.value = old[i] || '';
     inp.setAttribute('aria-label', (i+1)+'人目の呼び名');
     box.appendChild(inp);
   }
 }
 function saveTeam(){
-  team.names = [...document.querySelectorAll('#names input')].map((i,k)=>i.value.trim() || (k+1)+'さん');
+  team.names = [...document.querySelectorAll('#names input')].map((i,k)=>i.value.trim() || (k+1)+'番');
   tutStep = 0; renderTut(); go('s-tut');
 }
 
@@ -666,12 +666,12 @@ const TUT = [
         <div class="bub P"><b>司会</b>お金か時間かだね。どっちもいい！</div>
       </div>`,
   ()=>`<h2>オレンジの枠を見るだけ</h2>
-      <div class="todo" style="margin-bottom:18px"><div class="me"><span class="nm">1さん</span>「安い部屋」派の理由を言おう</div><div class="others">ほかの人：うなずいて聞こう</div></div>
+      <div class="todo" style="margin-bottom:18px"><div class="me"><span class="nm">1番さん</span>「安い部屋」派の理由を言おう</div><div class="others">ほかの人：うなずいて聞こう</div></div>
       <div class="rules2">
         <div>🎙 受け止めるのは先生でなく仲間</div>
         <div>⏱ 時間がきたら自動で次へ</div>
         <div>🙆 「わからない」もパスもOK</div>
-        <div>👏 話した2人に、名前つきで拍手</div>
+        <div>👏 「へぇ〜」OK。最後は拍手</div>
         <div>🤝 勝ち負けなし。チームで聴取率UP</div>
       </div>`
 ];
@@ -770,18 +770,18 @@ function renderPhase(t){
   document.getElementById('roundLbl').textContent = (t.r+1)+'通目 / '+LETTERS.length;
   const role = PHASE_ROLE[t.ph];
   const n = { A:nm[ro.A], B:nm[ro.B], P:nm[ro.P] };
-  const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ（受け止め役）</span>',L:'<span class="chip L">聞き手</span>'};
+  const chip = {A:'<span class="chip A">A派</span>',B:'<span class="chip B">B派</span>',P:'<span class="chip P">パーソナリティ（受け止め役）</span>',L:'<span class="chip L">全員で</span>'};
   const TODO = {
     read:[n.P, 'お便りを声に出して読もう', 'ほかの人：お悩みを聞こう。A派は'+n.A+'さん、B派は'+n.B+'さん'],
-    A:[n.A, `「${L.a}」派として、理由を1つ言おう`, 'ほかの人：うなずいて聞こう。「わからない」が出たら助け舟を'],
-    B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, 'ほかの人：うなずいて聞こう。「わからない」が出たら助け舟を'],
+    A:[n.A, `「${L.a}」派として、理由を1つ言おう`, '観客：「へぇ〜」「わかる〜」声に出してOK。「わからない」には助け舟を'],
+    B:[n.B, `まず${n.A}さんの意見を言い換えて、「${L.b}」派の理由を1つ言おう`, '観客：「へぇ〜」「わかる〜」声に出してOK。「わからない」には助け舟を'],
     P:[n.P, '2人の意見をまとめて、いいなと思った点を言おう', 'ほかの人：下のボタンで、2人それぞれに拍手を送ろう'],
-    L:['聞き手', `${n.A}さんと${n.B}さんに「ここ良かった」を一言ずつ`, 'まだなら、下のボタンで2人に拍手を']
+    L:['全員', `本物の拍手！👏 そのあと${n.A}さんと${n.B}さんに「ここ良かった」を一言`, 'ボタンは、だれに拍手したかの記録用']
   };
   const td = TODO[t.ph];
   document.getElementById('todoMe').innerHTML = `<span class="nm">${td[0]}${role==='L'?'':'さん'}</span>${td[1]}`;
   document.getElementById('todoOthers').textContent = td[2];
-  document.getElementById('who').textContent = role==='L' ? '聞き手のみんな' : nm[ro[role]];
+  document.getElementById('who').textContent = role==='L' ? 'みんなで' : nm[ro[role]];
   document.getElementById('what').innerHTML = role==='L' ? chip.L : chip[role];
   const kp = document.getElementById('script');
   kp.innerHTML = SCRIPT[t.ph](L, n);
