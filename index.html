@@ -279,6 +279,10 @@
 .kanpe.aim .step:first-child{margin-top:0}
 .kanpe.aim .nw{display:inline-block;white-space:nowrap}
 .finres{margin:4px 0 14px;font-size:16px;font-weight:700;color:var(--paper,#faf5ea)}
+.finlog{margin:-6px 0 14px;font-size:14px;color:#e9dfcc;display:flex;flex-wrap:wrap;gap:4px 14px}
+.finlog b{color:var(--amber)}
+.finlog .nw{white-space:nowrap}
+#s-end .kanpe .nw{display:inline-block;white-space:nowrap}
 .finres b{color:var(--amber);font-size:22px;margin:0 4px}
 .finres .nw2{white-space:nowrap;font-size:14px;color:#cbbfa8}
 .nextup{margin-top:16px;border-left:6px solid var(--tally,#e3342b);background:rgba(255,255,255,.06);border-radius:10px;padding:12px 14px}
@@ -423,10 +427,12 @@
       <div class="ladder" id="ladder"></div>
     </div>
     <div class="kanpe">
-      <span class="step"><b>うれしかった一言</b>を言い合おう</span>
-      <span class="step" style="margin-top:8px">「〇〇さんに言われた『△△』がうれしかった」と、1人1つずつ。</span>
+      <span class="step"><b>① 本音タイム</b></span>
+      <span class="step"><span class="nw">本当はどっち派？</span><span class="nw">せーので指さし</span></span>
+      <span class="step" style="margin-top:10px"><b>② うれしかった一言</b></span>
+      <span class="step"><span class="nw">「〇〇さんの『△△』が</span><span class="nw">うれしかった」</span></span>
     </div>
-    <div class="count-big" id="sec2" style="font-size:52px">20</div>
+    <div class="count-big" id="sec2" style="font-size:52px">25</div>
     <div class="thin"><i id="bar2" style="width:100%"></i></div>
     <div class="dock"><button class="btn quiet" onclick="finish()">言い終わった</button></div>
   </section>
@@ -436,6 +442,7 @@
     <div class="lamp"><i></i>ON AIR</div>
     <h2>本日の放送は終了しました</h2>
     <div class="finres">今日の番組ランク <b id="finRank">—</b> <span id="finPct" class="nw2"></span></div>
+    <div class="finlog" id="finLog"></div>
     <div class="kanpe aim">
       <span class="step"><b>この番組のねらい</b></span>
       <span class="step"><span class="nw">PBLは、ここから</span><span class="nw">チームの仲間と進みます。</span></span>
@@ -460,7 +467,7 @@
 /* ===================== 設定（ここを書き換えればOK） ===================== */
 const SHOW_NAME = "ウケトメ・ラジオ";
 const SURVEY_URL = "";            // アンケートのURL（空欄なら非表示）
-const TIME = { draw:4, read:10, A:40, B:40, P:30, L:10, check:8, ending:20 };
+const TIME = { draw:3, read:10, A:40, B:40, P:30, L:10, check:8, ending:25 };
 
 const LETTER_POOL = [
   /* ---- 1通目：普通の悩み ---- */
@@ -900,6 +907,18 @@ function updateRating(){
   ['rateFill','rateFill2'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.width=v+'%'; });
   ['rateVal','rateVal2'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=v+'%'; });
 }
+function behaviorLog(){
+  /* 受け止めの行動を数で振り返る（言い換え・名前つき拍手・その他のチェック） */
+  const n = LETTERS.length;
+  let para=0, claps=0, others=0, idk=false;
+  LETTERS.forEach((_,r)=>{
+    const c = score.checks[r], it = score.items[r]||[];
+    if(c[0]) para++;
+    claps += (score.claps[r].A?1:0) + (score.claps[r].B?1:0);
+    for(let k=1;k<3;k++){ if(c[k]){ others++; if(it[k] && it[k].t && it[k].t.indexOf('わからない')>=0) idk=true; } }
+  });
+  return `<span class="nw">言い換え <b>${para}/${n}回</b></span><span class="nw">名前つき拍手 <b>${claps}回</b></span>` + (idk?`<span class="nw">「わからない」も受け止めた</span>`:'');
+}
 function rankOf(v){ let r = RANKS[0]; RANKS.forEach(x=>{ if(v>=x.min) r=x; }); return r; }
 function renderEnding(){
   const v = calcScore(), rk = rankOf(v);
@@ -943,6 +962,7 @@ function finish(){
     document.getElementById('surveyCard').style.display='block';
     document.getElementById('surveyLink').href = SURVEY_URL;
   }
+  try{ document.getElementById('finLog').innerHTML = behaviorLog(); }catch(e){}
   try{ const v=calcScore(), rk=rankOf(v); document.getElementById('finRank').textContent=rk.name; document.getElementById('finPct').textContent='聴取率 '+v+'%'; }catch(e){}
   go('s-fin'); jingle();
 }
